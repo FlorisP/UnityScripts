@@ -12,7 +12,12 @@ import (
 func TestRoutes(t *testing.T) {
 	t.Chdir("..")
 	games := loadGames()
-	for path, want := range map[string]int{"/": 200, "/missing": 404, "/party/live": 403, "/brain/live": 403, "/live": 403, "/party/other": 404} {
+	routes := map[string]int{"/": 200, "/missing": 404, "/live": 403, "/party/other": 404}
+	for id := range games {
+		routes["/"+id] = 200
+		routes["/"+id+"/live"] = 403
+	}
+	for path, want := range routes {
 		w := httptest.NewRecorder()
 		serveGame(w, httptest.NewRequest("GET", path, nil), "http://localhost", games)
 		if w.Code != want {

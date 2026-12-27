@@ -6,6 +6,7 @@ Open op je telefoon met Tailscale het adres uit `%LOCALAPPDATA%\PartyBobs\BobLiv
 | --- | --- | --- | --- |
 | Party Bobs | /party | Library/BobLivePlayer | 18769 |
 | Brainmaxxing 9000 | /brain | Library/BrainLivePlayer | 18770 |
+| Wordfitt | /wordfitt | Library/WordfittLivePlayer | 18771 |
 
 De Windows-taak `RemoteLive` start bij aanmelding. De Python-supervisor start de Tailscale-gateway en één lokale server per aanwezig project. De gateway accepteert alleen persoonlijke, ongetagde apparaten van dezelfde gebruiker. De bestaande apparaatnaam `bob-live` en profielmap blijven behouden voor bestaande bladwijzers. De oude hoofdlink opent nu het keuzescherm. De oude WebSocket-route `/live` blijft werken voor Party Bobs.
 
@@ -30,6 +31,6 @@ Voor een nieuwe speeltest maak je vanuit de betreffende projectroot met PowerShe
 
 Voer `python -m unittest -v test_pool` uit op Windows voor gelijktijdige startverzoeken, de limiet van vier, hervatten en het vrijgeven van een plek. Deze tests gebruiken tijdelijke mappen.
 
-Voer hier `go test -C tail ./...` uit voor routecontroles. Voor de mobiele browsertest moeten beide games vrij zijn. Stel `REMOTELIVE_SMOKE=1` en `REMOTELIVE_TEST_PYTHON` in op het pad van Python met Playwright en lokaal geïnstalleerde Chrome. Voer `go test -C tail -count=1 -timeout 10m -v` uit. Deze test gebruikt een tijdelijke loopbackserver en bedient beide geïsoleerde games. Controleer Tailscale apart vanaf een telefoon.
+Voer hier `go test -C tail ./...` uit voor routecontroles. Voor de mobiele browsertest moeten de gekozen games vrij zijn. Stel `REMOTELIVE_SMOKE=1` en `REMOTELIVE_TEST_PYTHON` in op het pad van Python met Playwright en lokaal geïnstalleerde Chrome. Voer `go test -C tail -count=1 -timeout 10m -v` uit. Deze test gebruikt een tijdelijke loopbackserver en bedient de geïsoleerde games. Met `REMOTELIVE_TEST_GAMES=wordfitt` test je alleen Wordfitt. Controleer Tailscale apart vanaf een telefoon.
 
 Voor een extra game voeg je een uniek pad, project, scène, kopiemap en lokale poort toe aan `games.json`, plus een kaart in `home.html`. Zorg voor een passende Editor-stream in het project of als batchscript in de verborgen map `.RemoteLive` naast de scène. Start de taak opnieuw en test beeld en invoer.
