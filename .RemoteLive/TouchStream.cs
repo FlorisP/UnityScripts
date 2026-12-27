@@ -173,10 +173,11 @@ static partial class TouchStream
                     {
                         if (!hud.isRootCanvas || hud.renderMode == RenderMode.WorldSpace) continue;
                         if (hud.worldCamera == camera && hud.renderMode == RenderMode.ScreenSpaceCamera) continue;
-                        if (hud.renderMode == RenderMode.ScreenSpaceOverlay) PrepareOverlay(hud);
+                        bool wasOverlay = hud.renderMode == RenderMode.ScreenSpaceOverlay;
                         hud.renderMode = RenderMode.ScreenSpaceCamera;
                         hud.worldCamera = camera;
                         hud.planeDistance = camera.nearClipPlane + 0.1f;
+                        if (wasOverlay) PrepareOverlay(hud);
                     }
                     if (resized)
                     {
