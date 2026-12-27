@@ -94,6 +94,7 @@ static partial class TouchStream
                 {
                     wasBackground = Application.runInBackground;
                     Application.runInBackground = true;
+                    InputBasics.StreamSize = new Vector2Int(width, height);
                     streaming = true;
                     Debug.Log("RemoteLive touch stream starting");
                     Capture(++generation);
@@ -130,6 +131,7 @@ static partial class TouchStream
 
     // A project can refit gameplay bounds computed before the batch camera was sized.
     static partial void FitScene(Camera camera);
+    static partial void PrepareOverlay(Canvas canvas);
 
     static async void Capture(int owner)
     {
@@ -171,6 +173,7 @@ static partial class TouchStream
                     {
                         if (!hud.isRootCanvas || hud.renderMode == RenderMode.WorldSpace) continue;
                         if (hud.worldCamera == camera && hud.renderMode == RenderMode.ScreenSpaceCamera) continue;
+                        if (hud.renderMode == RenderMode.ScreenSpaceOverlay) PrepareOverlay(hud);
                         hud.renderMode = RenderMode.ScreenSpaceCamera;
                         hud.worldCamera = camera;
                         hud.planeDistance = camera.nearClipPlane + 0.1f;
@@ -209,6 +212,7 @@ static partial class TouchStream
     static void End()
     {
         if (!streaming) return;
+        InputBasics.StreamSize = default;
         streaming = false;
         generation++;
         for (int i = 1; i < touches.Length; i++)

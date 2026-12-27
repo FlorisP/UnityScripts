@@ -78,7 +78,21 @@ public class InputBasics : MonoBehaviour
     public static Vector2 SwipeDirection_ => Instance.swipeVector.normalized;
     public static float SwipeLength_ => Instance.swipeLength;
 
-    public static float ScreenDiagonal_ => Mathf.Sqrt(Screen.width * Screen.width + Screen.height * Screen.height);
+#if UNITY_EDITOR
+    public static Vector2Int StreamSize { private get; set; }
+#endif
+    public static Vector2Int ScreenSize_
+    {
+        get
+        {
+#if UNITY_EDITOR
+            if (StreamSize.x > 0) return StreamSize;
+#endif
+            return new Vector2Int(Screen.width, Screen.height);
+        }
+    }
+
+    public static float ScreenDiagonal_ => ScreenSize_.magnitude;
 
     bool OnUI => ignoreStartOnUI && touchBeganOnUI;
 
