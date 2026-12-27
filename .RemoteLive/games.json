@@ -1,0 +1,4 @@
+{
+  "party": {"project":"Party Bobs", "scene":"Assets/+PartyBobs/_Main.unity", "copy":"BobLivePlayer", "port":18769},
+  "brain": {"project":"Brainmaxxing 9000", "scene":"Assets/+Brainmaxxing9000/_Main.unity", "copy":"BrainLivePlayer", "port":18770}
+}

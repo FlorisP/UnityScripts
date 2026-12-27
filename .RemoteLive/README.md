@@ -1,0 +1,35 @@
+# RemoteLive
+
+Open op je telefoon met Tailscale het adres uit `%LOCALAPPDATA%\PartyBobs\BobLive\address.txt`. Kies op **/** een game. **‹ Games** brengt je terug. **⛶** opent volledig scherm. De pc moet ingeschakeld zijn en de gebruiker aangemeld. Elke game heeft één speler tegelijk en stopt na een uur zonder speler. De stream geeft beeld en aanrakingen door, geen geluid.
+
+| Game | Route | Geïsoleerde kopie | Lokale poort |
+| --- | --- | --- | --- |
+| Party Bobs | /party | Library/BobLivePlayer | 18769 |
+| Brainmaxxing 9000 | /brain | Library/BrainLivePlayer | 18770 |
+
+De Windows-taak `RemoteLive` start bij aanmelding. De Python-supervisor start de Tailscale-gateway en één lokale server per aanwezig project. De gateway accepteert alleen persoonlijke, ongetagde apparaten van dezelfde gebruiker. De bestaande apparaatnaam `bob-live` en profielmap blijven behouden voor bestaande bladwijzers. De oude hoofdlink opent nu het keuzescherm. De oude WebSocket-route `/live` blijft werken voor Party Bobs.
+
+## Spelstatus en capaciteit
+
+De startpagina ververst de status elke twee seconden. **Starten** opent een nieuwe testkopie. **Bezig met starten** betekent dat de plek al gereserveerd is. **Direct spelen** hergebruikt de draaiende kopie. **In gebruik** geeft aan dat er een speler verbonden is. Bij een verborgen tabblad verbreekt de automatische speler de verbinding en bij terugkeer verbindt hij opnieuw.
+
+Maximaal vier RemoteLive-editors tellen mee, inclusief opstarten en afsluiten. De gewone editor valt erbuiten. Bij een vijfde spel stopt de langst inactieve sessie via haar eigen idle-signaal. De plek komt pas vrij na het afsluiten van het proces. Als alle vier bezet zijn, wacht het nieuwe spel zonder een speler te onderbreken. Een afgesloten sessie begint de volgende keer opnieuw.
+
+De actieve sessie streeft naar 60 FPS. Zonder speler gaat Unity naar 2 FPS en stopt de stream. Na 60 minuten zonder speler sluit de kopie. Controleer de meting in het projectlog via `RemoteLive target`. De server beheert `Library/BobLive/state.txt` zelf.
+
+## Installatie op Windows
+
+1. Zet de Unity-projecten naast `~UnityScripts`. Controleer de paden in `games.json` en de geïnstalleerde Unity-versies. Beide projecten gebruiken hun eigen opgeslagen bestanden. Het andere spel hoeft niet geïnstalleerd te zijn.
+2. Gebruik Python 3.12 en Go volgens `tail/go.mod`. Voer hier `./Setup.ps1` uit, eventueel met `-Go 'pad/naar/go.exe'`. De omgeving en gateway komen in `%LOCALAPPDATA%\RemoteLive`. Installeer bij een eerste inrichting met `./Install.ps1` en start met `Start-ScheduledTask RemoteLive`. Laat oude PrivatePlay-taken uitgeschakeld. Start nooit twee gateways op hetzelfde profiel.
+3. Meld zo nodig het apparaat aan via de tijdelijke link in `%LOCALAPPDATA%\PartyBobs\BobLive\login.txt`. Houd het profiel, de link en alle sessiesleutels privé. De gateway opent geen LAN-poort.
+4. Voor onderhoud aan de server maak je `%LOCALAPPDATA%\RemoteLive\stop` aan. Wacht tot de taak gestopt is, bouw bij Go-wijzigingen opnieuw en start de taak. Het serverlog staat in dezelfde map onder `private.log`.
+
+## Testen
+
+Voor een nieuwe speeltest maak je vanuit de betreffende projectroot met PowerShell `New-Item -ItemType File -Force Library/BobLive/idle` aan. Wacht tot de bijbehorende batchinstantie is afgesloten en open de spelroute opnieuw. Controleer `Library/BobLive/private.log` en `play.log` in het project. Gebruik de gewone Unity Editor hier niet voor.
+
+Voer `python -m unittest -v test_pool` uit op Windows voor gelijktijdige startverzoeken, de limiet van vier, hervatten en het vrijgeven van een plek. Deze tests gebruiken tijdelijke mappen.
+
+Voer hier `go test -C tail ./...` uit voor routecontroles. Voor de mobiele browsertest moeten beide games vrij zijn. Stel `REMOTELIVE_SMOKE=1` en `REMOTELIVE_TEST_PYTHON` in op het pad van Python met Playwright en lokaal geïnstalleerde Chrome. Voer `go test -C tail -count=1 -timeout 10m -v` uit. Deze test gebruikt een tijdelijke loopbackserver en bedient beide geïsoleerde games. Controleer Tailscale apart vanaf een telefoon.
+
+Voor een extra game voeg je een uniek pad, project, scène, kopiemap en lokale poort toe aan `games.json`, plus een kaart in `home.html`. Zorg voor een passende Editor-stream in het project of als batchscript in de verborgen map `.RemoteLive` naast de scène. Start de taak opnieuw en test beeld en invoer.

@@ -58,7 +58,7 @@ public class InputBasics : MonoBehaviour
 
     // Singleton
     static InputBasics instance;
-    public static InputBasics Instance => instance = instance != null ? instance : FindFirstObjectByType<InputBasics>();
+    public static InputBasics Instance => instance ??= FindFirstObjectByType<InputBasics>();
 
     public static Vector2 ScreenPosition_ => Instance.screenPosition;
 

@@ -15,7 +15,7 @@ public class InputRaycasts : MonoBehaviour
     public event Action<RaycastHit[]> PressHoldEventGOs;
     public event Action<RaycastHit[]> PressEndEventGOs;
 
-    void Awake() 
+    void OnEnable()
     {        
         input = GetComponent<InputBasics>();
         input.PressBeginEvent += PressBegin;
@@ -23,7 +23,7 @@ public class InputRaycasts : MonoBehaviour
         input.PressEndEvent += PressEnd;
     }
 
-    void OnDestroy()
+    void OnDisable()
     {
         input.PressBeginEvent -= PressBegin;
         input.PressHoldEvent -= PressHold;
