@@ -21,7 +21,11 @@ public static class BobLivePlayHost
         var args = System.Environment.GetCommandLineArgs();
         int index = System.Array.IndexOf(args, "-remoteLiveScene");
         if (index < 0 || index + 1 >= args.Length) throw new System.ArgumentException("Missing RemoteLive scene");
-        EditorSceneManager.OpenScene(args[index + 1]);
+        var scene = EditorSceneManager.OpenScene(args[index + 1]);
+        foreach (var root in scene.GetRootGameObjects())
+            foreach (var child in root.GetComponentsInChildren<Transform>(true))
+                if (GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(child.gameObject) > 0)
+                    Debug.LogWarning("RemoteLive missing script on " + AnimationUtility.CalculateTransformPath(child, null));
         SessionState.SetBool(Flag, true);
         EditorApplication.delayCall += () => EditorApplication.EnterPlaymode();
     }

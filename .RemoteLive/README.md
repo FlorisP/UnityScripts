@@ -7,6 +7,16 @@ Open op je telefoon met Tailscale het adres uit `%LOCALAPPDATA%\PartyBobs\BobLiv
 | Party Bobs | /party | Library/BobLivePlayer | 18769 |
 | Brainmaxxing 9000 | /brain | Library/BrainLivePlayer | 18770 |
 | Wordfitt | /wordfitt | Library/WordfittLivePlayer | 18771 |
+| Crash Pets | /crashpets | Library/crashpetsLivePlayer | 18772 |
+| Death Is No Excuse | /dine | Library/dineLivePlayer | 18773 |
+| Drift Gear | /driftgear | Library/driftgearLivePlayer | 18774 |
+| Kitchen Royale | /kitchen | Library/kitchenLivePlayer | 18775 |
+| My Little Roomies | /roomies | Library/roomiesLivePlayer | 18776 |
+| My Little Roomies 2 | /roomies2 | Library/roomies2LivePlayer | 18777 |
+| Nauti Gills | /nauti | Library/nautiLivePlayer | 18778 |
+| Planet Rockshot | /rockshot | Library/rockshotLivePlayer | 18779 |
+| Punchball | /punchball | Library/punchballLivePlayer | 18780 |
+| Spinblades | /spinblades | Library/spinbladesLivePlayer | 18781 |
 
 De Windows-taak `RemoteLive` start bij aanmelding. De Python-supervisor start de Tailscale-gateway en één lokale server per aanwezig project. De gateway accepteert alleen persoonlijke, ongetagde apparaten van dezelfde gebruiker. De bestaande apparaatnaam `bob-live` en profielmap blijven behouden voor bestaande bladwijzers. De oude hoofdlink opent nu het keuzescherm. De oude WebSocket-route `/live` blijft werken voor Party Bobs.
 
@@ -33,4 +43,4 @@ Voer `python -m unittest -v test_pool` uit op Windows voor gelijktijdige startve
 
 Voer hier `go test -C tail ./...` uit voor routecontroles. Voor de mobiele browsertest moeten de gekozen games vrij zijn. Stel `REMOTELIVE_SMOKE=1` en `REMOTELIVE_TEST_PYTHON` in op het pad van Python met Playwright en lokaal geïnstalleerde Chrome. Voer `go test -C tail -count=1 -timeout 10m -v` uit. Deze test gebruikt een tijdelijke loopbackserver en bedient de geïsoleerde games. Met `REMOTELIVE_TEST_GAMES=wordfitt` test je alleen Wordfitt. Controleer Tailscale apart vanaf een telefoon.
 
-Voor een extra game voeg je een uniek pad, project, scène, kopiemap en lokale poort toe aan `games.json`, plus een kaart in `home.html`. Zorg voor een passende Editor-stream in het project of als batchscript in de verborgen map `.RemoteLive` naast de scène. Start de taak opnieuw en test beeld en invoer.
+Voor een extra game voeg je een uniek pad, project, scène, kopiemap en lokale poort toe aan `games.json`, plus een kaart in `home.html`. Gebruik `"adapter":"touch"` voor de gedeelde Input System-adapter in de testkopie en eventueel `"landscape":true`. Zorg bij afwijkende invoer voor een passende Editor-stream in het project of als batchscript in de verborgen map `.RemoteLive` naast de scène. Start de taak opnieuw en test beeld en invoer.

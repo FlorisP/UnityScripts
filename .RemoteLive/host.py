@@ -45,6 +45,9 @@ def sync(src, dest):
             remaining.pop('Editor.meta', None)
     if dest == COPY/'Assets/Editor':
         files['BobLivePlayHost.cs'] = Path(__file__).with_name('PlayHost.cs')
+        if GAME.get('adapter') == 'touch':
+            files['TouchStream.cs'] = BASE/'TouchStream.cs'
+            remaining.pop('TouchStream.cs.meta', None)
         adapter = ROOT/GAME['scene']
         for script in (adapter.parent/'.RemoteLive').glob('*.cs'):
             files[script.name] = script
@@ -88,7 +91,7 @@ def prepare():
         """
         check = check.replace("SESSION_NAME", COPY.name)
         result = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', check],
-                                creationflags=subprocess.CREATE_NO_WINDOW, timeout=15)
+                                creationflags=subprocess.CREATE_NO_WINDOW, timeout=45)
         if result.returncode:
             raise RuntimeError('Playtest copy is busy or its status is unknown')
         lock.replace(CACHE/'previous-UnityLockfile')
@@ -114,6 +117,7 @@ async def run():
     unity = await asyncio.to_thread(prepare)
     proc = await asyncio.create_subprocess_exec(
         str(unity), '-batchmode', '-remoteLiveScene', GAME['scene'], '-projectPath', str(COPY), '-executeMethod', 'BobLivePlayHost.Run',
+        *(['-remoteLandscape'] if GAME.get('landscape') else []),
         '-logFile', str(CACHE/'play.log'), creationflags=subprocess.CREATE_NO_WINDOW)
     return await proc.wait()
 

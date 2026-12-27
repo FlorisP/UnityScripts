@@ -1,1 +1,3 @@
-*.meta
+# Keep Unity GUIDs alongside shared scripts and native plugins.
+__pycache__/
+*.pyc
