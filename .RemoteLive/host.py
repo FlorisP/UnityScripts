@@ -41,6 +41,10 @@ def sync(src, dest):
     # Add the batch-only script to the mirror and keep its Unity-generated GUIDs.
     if dest == COPY/'Assets':
         files.setdefault('Editor', None)
+        if 'RemoteLiveAudio.cs' in files:
+            raise RuntimeError('RemoteLiveAudio.cs already exists in project Assets')
+        files['RemoteLiveAudio.cs'] = BASE/'RemoteLiveAudio.cs'
+        remaining.pop('RemoteLiveAudio.cs.meta', None)
         if 'Editor.meta' not in files:
             remaining.pop('Editor.meta', None)
     if dest == COPY/'Assets/Editor':

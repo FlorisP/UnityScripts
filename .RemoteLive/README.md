@@ -1,6 +1,12 @@
 # RemoteLive
 
-Open op je telefoon met Tailscale het adres uit `%LOCALAPPDATA%\PartyBobs\BobLive\address.txt`. Kies op **/** een game. **‹ Games** brengt je terug. **⛶** opent volledig scherm. De pc moet ingeschakeld zijn en de gebruiker aangemeld. Elke game heeft één speler tegelijk en stopt na een uur zonder speler. De stream geeft beeld en aanrakingen door, geen geluid.
+Open op je telefoon met Tailscale het adres uit `%LOCALAPPDATA%\PartyBobs\BobLive\address.txt`. Kies op **/** een game. **‹ Games** brengt je terug. **⛶** opent volledig scherm. De pc moet ingeschakeld zijn en de gebruiker aangemeld. Elke game heeft één speler tegelijk en stopt na een uur zonder speler. De stream geeft beeld, aanrakingen en het bestaande spelgeluid door. Tik in het spel of op de luidspreker om geluid te activeren. De luidspreker rechtsboven dempt alleen deze browser. De browser onthoudt de keuze voor alle spellen op dit adres.
+
+## Geluid
+
+Alle testkopieën krijgen `RemoteLiveAudio.cs` via de host. OnAudioFilterRead leest de mix van de eigen AudioListener, ook bij vertraagde speltijd. Zonder werkende audiocallback schakelt de testkopie over op AudioRenderer. In die modus kan de speltijd ook het geluid vertragen of pauzeren. De microfoon en de systeemaudio van de pc blijven buiten de stream. De audioblokken gaan via een aparte geauthenticeerde loopbackverbinding naar dezelfde gameserver. De speler ontvangt PCM16 mono via de bestaande WebSocket, ook bij WebRTC-beeld. Bij 48 kHz is dit circa 0,77 Mbit/s extra. Een gedempte of verborgen speler krijgt geen audioblokken.
+
+Een scène zonder actieve audiobronnen blijft stil. Controleer bij problemen het mediavolume op de telefoon, de luidsprekerknop, de geluidsinstellingen van het spel en `RemoteLive audio first block` in play.log. Test ook dempen, hervatten en terugkeren via Games. De browsertest meldt de piekwaarde van de afgespeelde blokken. Nul betekent dat er op dat moment stilte in de mix zat.
 
 | Game | Route | Geïsoleerde kopie | Lokale poort |
 | --- | --- | --- | --- |

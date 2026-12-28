@@ -17,7 +17,8 @@ em{color:#ffdc58;font-style:normal}
 p{font-size:15px;color:#d0d9fa;font-weight:500;max-width:330px;margin:18px auto 28px}
 button{color:#101838;background:#4bedbf;border:0;border-radius:20px;box-shadow:0 5px #138c84;padding:16px 26px;font:bold 17px system-ui}
 #home{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));padding:10px 13px;background:#111936cc;color:white;font-size:14px;box-shadow:none}
-#expand{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));padding:8px 13px;background:#111936cc;color:white;font-size:20px;box-shadow:none}
+#sound,#expand{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));padding:8px 13px;background:#111936cc;color:white;font-size:20px;box-shadow:none}
+#sound{right:calc(max(12px,env(safe-area-inset-right)) + 48px);font-size:17px;min-height:39px}
 #info{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);white-space:nowrap;font-size:12px;padding:7px 12px;border-radius:20px;background:#101838db;pointer-events:none}
 #bob{margin:auto;width:76px;height:80px;border-radius:50% 50% 38% 38%;background:#48e9bc;box-shadow:inset -6px -9px #20bbab,0 8px 0 #11193655;transform:rotate(9deg)}
 #bob:before{content:'';display:block;margin:26px 0 0 24px;width:8px;height:16px;border-radius:8px;background:#101838;box-shadow:22px 0 #101838}
@@ -27,6 +28,7 @@ button{color:#101838;background:#4bedbf;border:0;border-radius:20px;box-shadow:0
 <section><div id="bob"></div><h1>REMOTE<em>LIVE</em></h1>
 <p>Speel rechtstreeks vanuit Unity.</p><button id="start">Start fullscreen</button></section>
 <div id="info" hidden></div><button id="expand" hidden aria-label="Volledig scherm">⛶</button>
+<button id="sound" hidden aria-label="Geluid aanzetten" aria-pressed="false">🔇</button>
 <button id="home" hidden aria-label="Alle games">‹ Games</button>
 </main>
 <script>
@@ -40,6 +42,52 @@ const autoPlay=location.search.includes('auto')
 let restarting=false
 let ws,pc,dc,decoder,seq=0,direct=false,last=0,shown=0,frameId=0,wake,playing=false,waiting=true
 let jpeg=location.search.includes('jpeg'), route=location.hash?'Via tunnel':'Tailscale'
+const sound=$('#sound')
+let audio, audioNext=0, soundWanted=true
+try{soundWanted=localStorage.remoteLiveSound!=='off'}catch{}
+function soundState(){
+  const on=soundWanted&&audio?.state==='running'&&!document.hidden
+  sound.textContent=on?'🔊':'🔇'
+  sound.setAttribute('aria-pressed',String(!!on))
+  sound.setAttribute('aria-label',on?'Geluid uitzetten':'Geluid aanzetten')
+  send(on?'audio:on':'audio:off')
+}
+async function unlockSound(){
+  if(!soundWanted||document.hidden||audio?.state==='running')return
+  try{
+    if(!audio){
+      audio=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})
+      audio.onstatechange=soundState
+    }
+    await audio.resume()
+  }catch{sound.title='Geluid is niet beschikbaar in deze browser'}
+  soundState()
+}
+sound.onclick=()=>{
+  soundWanted=!(soundWanted&&audio?.state==='running')
+  try{localStorage.remoteLiveSound=soundWanted?'on':'off'}catch{}
+  if(soundWanted)unlockSound()
+  else{audio?.close().catch(()=>{});audio=null;audioNext=0}
+  soundState()
+}
+stage.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))unlockSound()})
+stage.addEventListener('touchend',e=>{if(!e.target.closest('button'))unlockSound()})
+function playSound(packet){
+  if(!soundWanted||audio?.state!=='running'||document.hidden||waiting)return
+  const samples=new Int16Array(packet,8)
+  const rate=new DataView(packet).getUint32(4,true)
+  const now=audio.currentTime
+  if(audioNext-now>0.22)return
+  if(audioNext<now+0.005)audioNext=now+0.065
+  const buffer=audio.createBuffer(1,samples.length,rate)
+  const channel=buffer.getChannelData(0)
+  for(let i=0;i<samples.length;i++)channel[i]=samples[i]/32768
+  const node=audio.createBufferSource()
+  node.buffer=buffer
+  node.connect(audio.destination)
+  node.start(audioNext)
+  audioNext+=buffer.duration
+}
 async function checkRoute(){
   if(document.hidden||location.hash)return
   try{
@@ -85,6 +133,7 @@ function show(mode){
     waiting=false;direct=mode;shown=performance.now()
     $('section').hidden=true;canvas.hidden=mode;video.hidden=!mode
     $('#info').hidden=false;$('#info').textContent=mode?'Direct · WebRTC':route
+    sound.hidden=false; soundState()
     send(mode?'direct':'relay')
   }
   last=performance.now()
@@ -121,6 +170,7 @@ function connect(){
   s.onmessage=async e=>{
     if(s!==ws)return
     if(e.data instanceof ArrayBuffer){
+      if(e.data.byteLength>=10&&new DataView(e.data).getUint32(0)===0x50434d31){playSound(e.data);return}
       if(restarting){
         ws=null;s.close();location.reload()
         return
@@ -227,10 +277,10 @@ function pointer(e,phase){
 window.onblur=cancelAll
 document.onvisibilitychange=()=>{
   if(document.hidden){
-    cancelAll()
+    cancelAll();soundState()
     if(autoPlay){pc?.close();ws?.close()}
   }else if(playing){
-    keepAwake()
+    keepAwake();soundState()
     if(autoPlay && (!ws||ws.readyState===WebSocket.CLOSED))connect()
   }
 }

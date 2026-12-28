@@ -86,6 +86,7 @@ class Player:
         self.video = Video()
         self.pc.addTrack(self.video)
         self.direct = False
+        self.audio = False
         self.outstanding = 0
         self.jpeg = None
         self.encoder = None
@@ -173,10 +174,27 @@ def signal(phase):
         game.write(bytes([phase, 0, 0, 0, 0, 0]))
 
 
+async def audio(reader):
+    # A separate authenticated stream prevents audio writes from corrupting video frames.
+    while True:
+        count, rate = struct.unpack('<II', await reader.readexactly(8))
+        if not (0 < count <= 16384 and 8000 <= rate <= 96000):
+            return
+        pcm = await reader.readexactly(count * 2)
+        p = viewer
+        if p and p.audio and game and not p.ws.closed:
+            await p.ws.send_bytes(struct.pack('<4sI', b'PCM1', rate) + pcm)
+
+
 async def editor(reader, writer):
     global game
     try:
-        if not secrets.compare_digest(await asyncio.wait_for(reader.readexactly(64), 3), KEY.encode()) or game:
+        first = await asyncio.wait_for(reader.readexactly(1), 3)
+        if first == b'A':
+            if secrets.compare_digest(await asyncio.wait_for(reader.readexactly(64), 3), KEY.encode()):
+                await audio(reader)
+            return
+        if not secrets.compare_digest(first + await asyncio.wait_for(reader.readexactly(63), 3), KEY.encode()) or game:
             return
         game = writer
         if auto:
@@ -230,7 +248,9 @@ async def socket(request):
             if message.type != WSMsgType.TEXT:
                 break
             data = message.data
-            if data == 'ack':
+            if data in ('audio:on', 'audio:off'):
+                p.audio = data == 'audio:on'
+            elif data == 'ack':
                 p.outstanding = max(0, p.outstanding - 1)
                 if p.sent == 1 or p.sent % 150 == 0:
                     print('Video acknowledged', p.sent, flush=True)

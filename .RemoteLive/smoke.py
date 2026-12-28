@@ -3,6 +3,32 @@ import asyncio,sys,os,json
 from pathlib import Path
 from playwright.async_api import async_playwright
 
+async def check_audio(page, game):
+    # Check actual Web Audio scheduling, even in scenes with no sound assets.
+    await page.evaluate("""() => {
+        window.soundStats = {blocks:0, peak:0}
+        const start = AudioBufferSourceNode.prototype.start
+        AudioBufferSourceNode.prototype.start = function(...args) {
+            for (const sample of this.buffer.getChannelData(0))
+                soundStats.peak = Math.max(soundStats.peak, Math.abs(sample))
+            soundStats.blocks++
+            return start.apply(this,args)
+        }
+    }""")
+    button = page.locator('#sound')
+    if await button.get_attribute('aria-pressed') != 'true':
+        await button.tap()
+    await page.wait_for_function('soundStats.blocks >= 3', timeout=10000)
+    await button.tap()
+    await page.wait_for_selector('#sound[aria-pressed=false]', timeout=3000)
+    count = await page.evaluate('soundStats.blocks')
+    await page.wait_for_timeout(350)
+    assert await page.evaluate('soundStats.blocks') == count, game+' did not mute'
+    await button.tap()
+    await page.wait_for_function('n => soundStats.blocks > n', arg=count, timeout=10000)
+    print(game, 'audio', await page.evaluate('soundStats'), flush=True)
+
+
 async def main():
     out=Path(os.environ['LOCALAPPDATA'])/'RemoteLive'
     async with async_playwright() as pw:
@@ -103,6 +129,7 @@ async def main():
                         colors.add((pixels[i]>>4)*256+(pixels[i+1]>>4)*16+(pixels[i+2]>>4))
                     return colors.size>8
                 }'''), game+' has no recognizable frame'
+            await check_audio(page,game)
             await page.wait_for_timeout(5500)
             await page.locator('#home').tap()
             await page.wait_for_url(sys.argv[1]+'/')
