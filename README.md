@@ -11,3 +11,7 @@ Controleer eerst of het pad al bestaat. Behoud lokale kopieën zoals die van My 
 ## Mobiele speeltests
 
 [RemoteLive](.RemoteLive/README.md) deelt één Tailscale-server tussen de Unity-projecten.
+
+## Lokale Android-testbuilds
+
+[AutoAndroid](.AutoAndroid/README.md) bouwt na een lokale push naar main een APK voor de aangesloten games.
