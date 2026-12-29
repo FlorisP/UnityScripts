@@ -1,15 +1,15 @@
 {
-  "party": {"project":"Party Bobs","scene":"Assets/+PartyBobs/_Main.unity","copy":"BobLivePlayer","port":18769},
-  "brain": {"project":"Brainmaxxing 9000","scene":"Assets/+Brainmaxxing9000/_Main.unity","copy":"BrainLivePlayer","port":18770},
-  "wordfitt": {"project":"Wordfitt","scene":"Assets/@ Wordfitt/Resources/Main.unity","copy":"WordfittLivePlayer","port":18771},
-  "crashpets": {"project":"Crash Pets","scene":"Assets/+CrashPets/Scenes/Main Scene.unity","copy":"crashpetsLivePlayer","port":18772,"adapter":"touch"},
-  "dine": {"project":"Death Is No Excuse","scene":"Assets/+DINE/Scenes/Main Scene.unity","copy":"dineLivePlayer","port":18773,"adapter":"touch"},
-  "driftgear": {"project":"Drift Gear","scene":"Assets/+DriftGear/Scenes/Scene 2 - Drift Circuit.unity","copy":"driftgearLivePlayer","port":18774,"adapter":"touch"},
-  "kitchen": {"project":"Kitchen Royale","scene":"Assets/+KitchenRoyale/Scenes/Main Scene.unity","copy":"kitchenLivePlayer","port":18775,"adapter":"touch"},
-  "roomies": {"project":"My Little Roomies","scene":"Assets/+MyLittleRoomies/Contents/Scenes/Main Scene.unity","copy":"roomiesLivePlayer","port":18776,"adapter":"touch"},
-  "roomies2": {"project":"My Little Roomies 2","scene":"Assets/+MyLittleRoomies/Contents/Scenes/Main Scene.unity","copy":"roomies2LivePlayer","port":18777,"adapter":"touch"},
-  "nauti": {"project":"Nauti Gills","scene":"Assets/+NautiGills/Scenes/Main Scene.unity","copy":"nautiLivePlayer","port":18778,"adapter":"touch","landscape":true},
-  "rockshot": {"project":"Planet Rockshot","scene":"Assets/+PlanetRockshot/Scenes/Main Scene.unity","copy":"rockshotLivePlayer","port":18779,"adapter":"touch"},
-  "punchball": {"project":"Punchball","scene":"Assets/+Punchball/Scenes/_Base.unity","copy":"punchballLivePlayer","port":18780,"adapter":"touch"},
-  "spinblades": {"project":"Spinblades","scene":"Assets/+Spinblades/Resources/Scenes/Spinblades.unity","copy":"spinbladesLivePlayer","port":18781,"adapter":"touch"}
+  "party": {"project":"Party Bobs","copy":"BobLivePlayer","port":18769},
+  "brain": {"project":"Brainmaxxing 9000","copy":"BrainLivePlayer","port":18770},
+  "wordfitt": {"project":"Wordfitt","copy":"WordfittLivePlayer","port":18771},
+  "crashpets": {"project":"Crash Pets","copy":"crashpetsLivePlayer","port":18772,"adapter":"touch"},
+  "dine": {"project":"Death Is No Excuse","copy":"dineLivePlayer","port":18773,"adapter":"touch"},
+  "driftgear": {"project":"Drift Gear","copy":"driftgearLivePlayer","port":18774,"adapter":"touch"},
+  "kitchen": {"project":"Kitchen Royale","copy":"kitchenLivePlayer","port":18775,"adapter":"touch"},
+  "roomies": {"project":"My Little Roomies","copy":"roomiesLivePlayer","port":18776,"adapter":"touch"},
+  "roomies2": {"project":"My Little Roomies 2","copy":"roomies2LivePlayer","port":18777,"adapter":"touch"},
+  "nauti": {"project":"Nauti Gills","copy":"nautiLivePlayer","port":18778,"adapter":"touch","landscape":true},
+  "rockshot": {"project":"Planet Rockshot","copy":"rockshotLivePlayer","port":18779,"adapter":"touch"},
+  "punchball": {"project":"Punchball","copy":"punchballLivePlayer","port":18780,"adapter":"touch"},
+  "spinblades": {"project":"Spinblades","copy":"spinbladesLivePlayer","port":18781,"adapter":"touch"}
 }

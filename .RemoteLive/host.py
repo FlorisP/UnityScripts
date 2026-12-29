@@ -1,6 +1,6 @@
 """Launch only the saved project, in a separate Unity cache."""
 import asyncio
-import json
+from catalog import read_games, start_scene
 import os
 import re
 import shutil
@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
-GAMES = json.loads((BASE/'games.json').read_text())
+GAMES = read_games()
 ID = os.environ.get('REMOTELIVE_GAME','party')
 GAME = GAMES[ID]
 ROOT = BASE.parents[1]/GAME['project']
@@ -75,8 +75,7 @@ def sync(src, dest):
 
 
 def prepare():
-    if not (ROOT/GAME['scene']).is_file():
-        raise RuntimeError('Missing start scene')
+    GAME['scene'] = start_scene(ROOT)
     if COPY.resolve() != COPY:
         raise RuntimeError('Playtest copy is redirected')
     COPY.mkdir(exist_ok=True)

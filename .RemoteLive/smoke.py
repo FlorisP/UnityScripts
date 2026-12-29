@@ -40,7 +40,8 @@ async def main():
         await page.screenshot(path=out/'home.png')
         menu=await browser.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
         await menu.goto(sys.argv[1])
-        games=json.loads(Path(__file__).with_name('games.json').read_text())
+        from catalog import read_games
+        games=read_games()
         selected=os.getenv('REMOTELIVE_TEST_GAMES')
         for game in selected.split(',') if selected else games:
             if game not in games:

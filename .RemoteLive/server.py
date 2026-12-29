@@ -33,7 +33,11 @@ async def launch():
     result = 'cold'
     try:
         notified = False
-        while viewer and not pool.reserve(ID):
+        while viewer:
+            pool.caches.update({key:host.BASE.parents[1]/cfg['project']/'Library/BobLive'
+                                for key,cfg in host.read_games().items()})
+            if pool.reserve(ID):
+                break
             if not notified:
                 await viewer.ws.send_json({'queued':True})
                 notified = True

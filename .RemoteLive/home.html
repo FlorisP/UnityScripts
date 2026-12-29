@@ -156,6 +156,10 @@ async function refresh(){
   try{
     const response=await fetch('/status',{cache:'no-store',signal:AbortSignal.timeout(4500)})
     if(response.ok)states=await response.json()
+    if(Object.keys(states||{}).some(id=>!document.querySelector('nav a[href="/'+id+'"]'))){
+      location.reload()
+      return
+    }
   }catch{}
   for(const card of document.querySelectorAll('nav a')){
     const state=states[card.pathname.slice(1)]||'offline'

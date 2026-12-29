@@ -7,12 +7,14 @@ import (
 	"fmt"
 	"html"
 	"log"
+	"maps"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -48,7 +50,6 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	games := loadGames()
 	handler := func(public string) http.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) {
 			if r.Method != "GET" || !strings.EqualFold(r.Host, strings.Split(public, "://")[1]) {
@@ -83,7 +84,7 @@ func main() {
 				log.Print(route)
 				fmt.Fprint(w, route)
 			default:
-				serveGame(w, r, public, games)
+				serveGame(w, r, public, loadGames())
 
 			}
 		}
@@ -119,13 +120,14 @@ type game struct {
 }
 
 func loadGames() map[string]game {
-	data, err := os.ReadFile("games.json")
-	if err != nil {
-		log.Fatal(err)
+	file := os.Getenv("REMOTELIVE_CATALOG")
+	if file == "" {
+		file = "games.json"
 	}
+	data, err := os.ReadFile(file)
 	var games map[string]game
-	if err = json.Unmarshal(data, &games); err != nil {
-		log.Fatal(err)
+	if err != nil || json.Unmarshal(data, &games) != nil {
+		return nil
 	}
 	for id, g := range games {
 		target, _ := url.Parse(fmt.Sprintf("http://127.0.0.1:%d", g.Port))
@@ -149,7 +151,21 @@ func serveGame(w http.ResponseWriter, r *http.Request, public string, games map[
 	w.Header().Set("Referrer-Policy", "no-referrer")
 	path := strings.TrimSuffix(r.URL.Path, "/")
 	if path == "" {
-		http.ServeFile(w, r, "home.html")
+		page, err := os.ReadFile("home.html")
+		if err != nil {
+			http.Error(w, "Menu unavailable", 503)
+			return
+		}
+		menu := string(page)
+		var extra strings.Builder
+		for _, id := range slices.Sorted(maps.Keys(games)) {
+			if strings.Contains(menu, `href="/`+id+`"`) {
+				continue
+			}
+			fmt.Fprintf(&extra, `<a href="/%s"><svg viewBox="0 0 360 152" aria-hidden="true"><rect width="360" height="152" fill="#384ab9"/><use href="#sparkles"/><path d="M159 41v70l58-35Z" fill="#70f6cc"/></svg><h2>%s<span class="state" aria-live="polite">Controleren...</span></h2></a>`, html.EscapeString(id), html.EscapeString(games[id].Project))
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		fmt.Fprint(w, strings.Replace(menu, "</nav>", extra.String()+"</nav>", 1))
 		return
 	}
 	if path == "/status" {

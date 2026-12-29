@@ -36,7 +36,7 @@ De actieve sessie streeft naar 60 FPS. Zonder speler gaat Unity naar 2 FPS en st
 
 ## Installatie op Windows
 
-1. Zet de Unity-projecten naast `~UnityScripts`. Controleer de paden in `games.json` en de geïnstalleerde Unity-versies. Beide projecten gebruiken hun eigen opgeslagen bestanden. Het andere spel hoeft niet geïnstalleerd te zijn.
+1. Zet de Unity-projecten naast `~UnityScripts`. Controleer de geïnstalleerde Unity-versies. Alleen aanwezige projecten krijgen een lokale server.
 2. Gebruik Python 3.12 en Go volgens `tail/go.mod`. Voer hier `./Setup.ps1` uit, eventueel met `-Go 'pad/naar/go.exe'`. De omgeving en gateway komen in `%LOCALAPPDATA%\RemoteLive`. Installeer bij een eerste inrichting met `./Install.ps1` en start met `Start-ScheduledTask RemoteLive`. Laat oude PrivatePlay-taken uitgeschakeld. Start nooit twee gateways op hetzelfde profiel.
 3. Meld zo nodig het apparaat aan via de tijdelijke link in `%LOCALAPPDATA%\PartyBobs\BobLive\login.txt`. Houd het profiel, de link en alle sessiesleutels privé. De gateway opent geen LAN-poort.
 4. Voor onderhoud aan de server maak je `%LOCALAPPDATA%\RemoteLive\stop` aan. Wacht tot de taak gestopt is, bouw bij Go-wijzigingen opnieuw en start de taak. Het serverlog staat in dezelfde map onder `private.log`.
@@ -49,4 +49,10 @@ Voer `python -m unittest -v test_pool` uit op Windows voor gelijktijdige startve
 
 Voer hier `go test -C tail ./...` uit voor routecontroles. Voor de mobiele browsertest moeten de gekozen games vrij zijn. Stel `REMOTELIVE_SMOKE=1` en `REMOTELIVE_TEST_PYTHON` in op het pad van Python met Playwright en lokaal geïnstalleerde Chrome. Voer `go test -C tail -count=1 -timeout 10m -v` uit. Deze test gebruikt een tijdelijke loopbackserver en bedient de geïsoleerde games. Met `REMOTELIVE_TEST_GAMES=wordfitt` test je alleen Wordfitt. Controleer Tailscale apart vanaf een telefoon.
 
-Voor een extra game voeg je een uniek pad, project, scène, kopiemap en lokale poort toe aan `games.json`, plus een kaart in `home.html`. Gebruik `"adapter":"touch"` voor de gedeelde Input System-adapter in de testkopie en eventueel `"landscape":true`. Zorg bij afwijkende invoer voor een passende Editor-stream in het project of als batchscript in de verborgen map `.RemoteLive` naast de scène. Start de taak opnieuw en test beeld en invoer.
+## Nieuw spel of andere startscène
+
+Zet in de root van een nieuw Unity-project naast `~UnityScripts` een bestand `RemoteLive.json` met `{}`. Neem dat bestand mee in Git. Kies in de gedeelde Build Settings een startscène. De taak zoekt elke drie seconden naar nieuwe aanmeldingen en voegt de menukaart, lokale poort en testkopie automatisch toe. Pas de gedeelde spellenlijst of HTML hiervoor niet aan.
+
+De standaardroute bestaat uit kleine letters en cijfers uit de mapnaam. Voor een eigen unieke route of liggend scherm kun je bijvoorbeeld `{"route":"mijn-spel","landscape":true}` gebruiken. Gebruik voor nieuwe spellen het Input System met de touch-adapter. Een optioneel batchscript kan in een verborgen map `.RemoteLive` naast de scène staan. De bestaande routes en adapters uit `games.json` blijven behouden. Verwijderen en hernoemen van routes gaat bij de volgende taakstart in.
+
+Voor alle spellen leest RemoteLive bij iedere nieuwe Unity-start de eerste ingeschakelde scène uit `ProjectSettings/EditorBuildSettings.asset`. Gebruik bij een gewijzigde startscène het idle-signaal van de vrije testkopie zoals hierboven. Een actief spel blijft doorlopen. De actuele lijst staat buiten Git in `%LOCALAPPDATA%\RemoteLive\catalog.json`. Stel voor een lokale test van nieuw aangemelde spellen ook `REMOTELIVE_CATALOG` op dat bestand in.

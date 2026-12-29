@@ -1,5 +1,6 @@
 """Run a private gateway and one independent loopback stream per installed game."""
 import json
+from catalog import discover
 import os
 from pathlib import Path
 import subprocess as sp
@@ -15,6 +16,8 @@ for name in ('TS_AUTHKEY','TS_CLIENT_ID','TS_CLIENT_SECRET'):
 os.environ['TS_NO_LOGS_NO_SUPPORT'] = 'true'
 games = json.loads((base/'games.json').read_text())
 children = {}
+catalog = runtime/'catalog.json'
+os.environ['REMOTELIVE_CATALOG'] = str(catalog)
 
 def ensure(name, cache, command):
     proc = children.get(name)
@@ -28,7 +31,18 @@ def ensure(name, cache, command):
 if __name__ == '__main__':
     stop.unlink(missing_ok=True)
     try:
+        published = 0
         while not stop.exists():
+            discover(games)
+            if len(games)!=published:
+                tmp = catalog.with_suffix('.tmp')
+                tmp.write_text(json.dumps(games),encoding='utf-8')
+                try:
+                    tmp.replace(catalog)
+                except PermissionError:
+                    time.sleep(.1)
+                    continue
+                published = len(games)
             for name,game in games.items():
                 root = base.parents[1]/game['project']
                 if (root/'ProjectSettings/ProjectVersion.txt').is_file():

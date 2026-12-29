@@ -60,3 +60,21 @@ func TestMobile(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestNewGame(t *testing.T) {
+	t.Chdir("..")
+	games := loadGames()
+	if len(games) == 0 {
+		t.Fatal("missing catalog")
+	}
+	games["new-game"] = game{Project: "A & B"}
+	w := httptest.NewRecorder()
+	serveGame(w, httptest.NewRequest("GET", "/", nil), "http://localhost", games)
+	body := w.Body.String()
+	if strings.Count(body, `href="/new-game"`) != 1 || !strings.Contains(body, "A &amp; B") {
+		t.Fatal("missing or unsafe card")
+	}
+	if strings.Count(body, `href="/crashpets"`) != 1 {
+		t.Fatal("duplicate card")
+	}
+}
