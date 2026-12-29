@@ -14,7 +14,7 @@ os.chdir(base)
 for name in ('TS_AUTHKEY','TS_CLIENT_ID','TS_CLIENT_SECRET'):
     os.environ.pop(name,None)
 os.environ['TS_NO_LOGS_NO_SUPPORT'] = 'true'
-games = json.loads((base/'games.json').read_text())
+games = {}
 children = {}
 catalog = runtime/'catalog.json'
 os.environ['REMOTELIVE_CATALOG'] = str(catalog)
@@ -31,7 +31,7 @@ def ensure(name, cache, command):
 if __name__ == '__main__':
     stop.unlink(missing_ok=True)
     try:
-        published = 0
+        published = -1
         while not stop.exists():
             discover(games)
             if len(games)!=published:

@@ -35,6 +35,24 @@ class Discovery(unittest.TestCase):
         self.build.write_text('  - enabled: 1\n    path: "Assets/One.unity"\n')
         self.assertEqual(start_scene(self.root),'Assets/One.unity')
 
+    def test_fixed_before_automatic(self):
+        from shutil import copytree
+        fixed = copytree(self.root,self.parent/'Z Game')
+        (self.root/'RemoteLive.json').write_text('{}')
+        (fixed/'RemoteLive.json').write_text(
+            '{"route":"z","port":18769,"copy":"CustomLivePlayer","adapter":"project","landscape":true}')
+        games = {}
+        discover(games,self.parent)
+        self.assertEqual(games['z'],dict(project='Z Game',port=18769,copy='CustomLivePlayer',landscape=True))
+        self.assertEqual(games['testgame']['port'],18770)
+        self.assertEqual(games['testgame']['adapter'],'touch')
+
+    def test_conflicts(self):
+        for config in ['{"port":18769}', '{"copy":"../BadLivePlayer"}', '{"adapter":"other"}']:
+            (self.root/'RemoteLive.json').write_text(config)
+            discover(self.games,self.parent)
+            self.assertEqual(len(self.games),1)
+
     def test_invalid_scene(self):
         (self.root/'Other.unity').touch()
         for path in ('Assets/../Other.unity','Assets/Missing.unity','Other.unity'):

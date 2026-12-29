@@ -12,7 +12,10 @@ import (
 func TestRoutes(t *testing.T) {
 	t.Chdir("..")
 	games := loadGames()
-	routes := map[string]int{"/": 200, "/missing": 404, "/live": 403, "/party/other": 404}
+	routes := map[string]int{"/": 200, "/missing": 404, "/live": 404, "/party/other": 404}
+	if _, ok := games["party"]; ok {
+		routes["/live"] = 403
+	}
 	for id := range games {
 		routes["/"+id] = 200
 		routes["/"+id+"/live"] = 403
@@ -63,16 +66,16 @@ func TestMobile(t *testing.T) {
 
 func TestNewGame(t *testing.T) {
 	t.Chdir("..")
-	games := loadGames()
-	if len(games) == 0 {
-		t.Fatal("missing catalog")
-	}
+	games := map[string]game{"crashpets": {Project: "Crash Pets"}}
 	games["new-game"] = game{Project: "A & B"}
 	w := httptest.NewRecorder()
 	serveGame(w, httptest.NewRequest("GET", "/", nil), "http://localhost", games)
 	body := w.Body.String()
 	if strings.Count(body, `href="/new-game"`) != 1 || !strings.Contains(body, "A &amp; B") {
 		t.Fatal("missing or unsafe card")
+	}
+	if strings.Contains(body, `href="/party"`) {
+		t.Fatal("unregistered card")
 	}
 	if strings.Count(body, `href="/crashpets"`) != 1 {
 		t.Fatal("duplicate card")

@@ -122,7 +122,7 @@ type game struct {
 func loadGames() map[string]game {
 	file := os.Getenv("REMOTELIVE_CATALOG")
 	if file == "" {
-		file = "games.json"
+		file = filepath.Join(os.Getenv("LOCALAPPDATA"), "RemoteLive", "catalog.json")
 	}
 	data, err := os.ReadFile(file)
 	var games map[string]game
@@ -144,6 +144,8 @@ func loadGames() map[string]game {
 	return games
 }
 
+var cardPattern = regexp.MustCompile(`(?s)<a href="/([a-z0-9-]+)">.*?</a>`)
+
 // Called only after the Tailscale owner, Host and method checks.
 func serveGame(w http.ResponseWriter, r *http.Request, public string, games map[string]game) {
 	w.Header().Set("Cache-Control", "no-store")
@@ -156,7 +158,13 @@ func serveGame(w http.ResponseWriter, r *http.Request, public string, games map[
 			http.Error(w, "Menu unavailable", 503)
 			return
 		}
-		menu := string(page)
+		menu := cardPattern.ReplaceAllStringFunc(string(page), func(card string) string {
+			id := cardPattern.FindStringSubmatch(card)[1]
+			if _, ok := games[id]; ok {
+				return card
+			}
+			return ""
+		})
 		var extra strings.Builder
 		for _, id := range slices.Sorted(maps.Keys(games)) {
 			if strings.Contains(menu, `href="/`+id+`"`) {

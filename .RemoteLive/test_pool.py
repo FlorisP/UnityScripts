@@ -1,6 +1,7 @@
 """Exercise the actual cross-process admission code without opening Unity."""
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+import os
 import tempfile
 import unittest
 
@@ -33,6 +34,8 @@ class Sessions(unittest.TestCase):
         self.assertEqual(p.state(4),'waiting')
         p.change(2,'ready')
         p.change(1,'ready')
+        # Make session 2 unambiguously older even on a coarse filesystem clock.
+        os.utime(self.games[2]/'state.txt',(1000000000,1000000000))
         self.assertFalse(p.reserve(4))
         self.assertEqual(p.state(2),'stopping')
         self.assertTrue((self.games[2]/'idle').exists())

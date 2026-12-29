@@ -8,21 +8,21 @@ Alle testkopieën krijgen `RemoteLiveAudio.cs` via de host. OnAudioFilterRead le
 
 Een scène zonder actieve audiobronnen blijft stil. Controleer bij problemen het mediavolume op de telefoon, de luidsprekerknop, de geluidsinstellingen van het spel en `RemoteLive audio first block` in play.log. Test ook dempen, hervatten en terugkeren via Games. De browsertest meldt de piekwaarde van de afgespeelde blokken. Nul betekent dat er op dat moment stilte in de mix zat.
 
-| Game | Route | Geïsoleerde kopie | Lokale poort |
-| --- | --- | --- | --- |
-| Party Bobs | /party | Library/BobLivePlayer | 18769 |
-| Brainmaxxing 9000 | /brain | Library/BrainLivePlayer | 18770 |
-| Wordfitt | /wordfitt | Library/WordfittLivePlayer | 18771 |
-| Crash Pets | /crashpets | Library/crashpetsLivePlayer | 18772 |
-| Death Is No Excuse | /dine | Library/dineLivePlayer | 18773 |
-| Drift Gear | /driftgear | Library/driftgearLivePlayer | 18774 |
-| Kitchen Royale | /kitchen | Library/kitchenLivePlayer | 18775 |
-| My Little Roomies | /roomies | Library/roomiesLivePlayer | 18776 |
-| My Little Roomies 2 | /roomies2 | Library/roomies2LivePlayer | 18777 |
-| Nauti Gills | /nauti | Library/nautiLivePlayer | 18778 |
-| Planet Rockshot | /rockshot | Library/rockshotLivePlayer | 18779 |
-| Punchball | /punchball | Library/punchballLivePlayer | 18780 |
-| Spinblades | /spinblades | Library/spinbladesLivePlayer | 18781 |
+| Game | Route | Geïsoleerde kopie |
+| --- | --- | --- |
+| Party Bobs | /party | Library/BobLivePlayer |
+| Brainmaxxing 9000 | /brain | Library/BrainLivePlayer |
+| Wordfitt | /wordfitt | Library/WordfittLivePlayer |
+| Crash Pets | /crashpets | Library/crashpetsLivePlayer |
+| Death Is No Excuse | /dine | Library/dineLivePlayer |
+| Drift Gear | /driftgear | Library/driftgearLivePlayer |
+| Kitchen Royale | /kitchen | Library/kitchenLivePlayer |
+| My Little Roomies | /roomies | Library/roomiesLivePlayer |
+| My Little Roomies 2 | /roomies2 | Library/roomies2LivePlayer |
+| Nauti Gills | /nauti | Library/nautiLivePlayer |
+| Planet Rockshot | /rockshot | Library/rockshotLivePlayer |
+| Punchball | /punchball | Library/punchballLivePlayer |
+| Spinblades | /spinblades | Library/spinbladesLivePlayer |
 
 De Windows-taak `RemoteLive` start bij aanmelding. De Python-supervisor start de Tailscale-gateway en één lokale server per aanwezig project. De gateway accepteert alleen persoonlijke, ongetagde apparaten van dezelfde gebruiker. De bestaande apparaatnaam `bob-live` en profielmap blijven behouden voor bestaande bladwijzers. De oude hoofdlink opent nu het keuzescherm. De oude WebSocket-route `/live` blijft werken voor Party Bobs.
 
@@ -53,6 +53,12 @@ Voer hier `go test -C tail ./...` uit voor routecontroles. Voor de mobiele brows
 
 Zet in de root van een nieuw Unity-project naast `~UnityScripts` een bestand `RemoteLive.json` met `{}`. Neem dat bestand mee in Git. Kies in de gedeelde Build Settings een startscène. De taak zoekt elke drie seconden naar nieuwe aanmeldingen en voegt de menukaart, lokale poort en testkopie automatisch toe. Pas de gedeelde spellenlijst of HTML hiervoor niet aan.
 
-De standaardroute bestaat uit kleine letters en cijfers uit de mapnaam. Voor een eigen unieke route of liggend scherm kun je bijvoorbeeld `{"route":"mijn-spel","landscape":true}` gebruiken. Gebruik voor nieuwe spellen het Input System met de touch-adapter. Een optioneel batchscript kan in een verborgen map `.RemoteLive` naast de scène staan. De bestaande routes en adapters uit `games.json` blijven behouden. Verwijderen en hernoemen van routes gaat bij de volgende taakstart in.
+De standaardroute bestaat uit kleine letters en cijfers uit de mapnaam. Voor een eigen unieke route of liggend scherm kun je bijvoorbeeld `{"route":"mijn-spel","landscape":true}` gebruiken. Gebruik voor nieuwe spellen het Input System met de touch-adapter. Een optioneel batchscript kan in een verborgen map `.RemoteLive` naast de scène staan. De bestaande projecten leggen hun instellingen in hun eigen `RemoteLive.json` vast. Voorbeeld voor Nauti Gills
 
-Voor alle spellen leest RemoteLive bij iedere nieuwe Unity-start de eerste ingeschakelde scène uit `ProjectSettings/EditorBuildSettings.asset`. Gebruik bij een gewijzigde startscène het idle-signaal van de vrije testkopie zoals hierboven. Een actief spel blijft doorlopen. De actuele lijst staat buiten Git in `%LOCALAPPDATA%\RemoteLive\catalog.json`. Stel voor een lokale test van nieuw aangemelde spellen ook `REMOTELIVE_CATALOG` op dat bestand in.
+```json
+{"route":"nauti","landscape":true}
+```
+
+Alle velden zijn optioneel. Gebruik `project` als adapter voor een eigen invoerstream. De standaard is `touch`. De kopienaam eindigt op `LivePlayer` en is standaard de route gevolgd door `LivePlayer`. Vaste poorten (18769–19999) krijgen bij het starten voorrang. Laat standaardwaarden weg. Zonder `port` kiest RemoteLive de eerste vrije poort in de lijst. De toewijzing kan bij een volgende taakstart veranderen als er projecten bijkomen of verdwijnen. Een nieuw spel wordt automatisch opgepikt. Wijzigingen en verwijderingen gelden bij de volgende taakstart.
+
+Voor alle spellen leest RemoteLive bij iedere nieuwe Unity-start de eerste ingeschakelde scène uit `ProjectSettings/EditorBuildSettings.asset`. Gebruik bij een gewijzigde startscène het idle-signaal van de vrije testkopie zoals hierboven. Een actief spel blijft doorlopen. De actuele lijst staat buiten Git in `%LOCALAPPDATA%\RemoteLive\catalog.json`. De taak genereert dit bestand zelf. Bewerk alleen de projectbestanden.
