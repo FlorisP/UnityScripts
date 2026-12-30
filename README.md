@@ -1,6 +1,6 @@
 # UnityScripts
 
-Haal deze repository op in `C:/Floris/Unity/~UnityScripts`. Maak vanuit de projectroot de koppeling uit de AGENTS.md van het spel aan. Voor Spinblades gebruik je bijvoorbeeld PowerShell.
+Haal deze repository op in `C:/Floris/Unity/~UnityScripts`. Maak vanuit de projectroot de koppeling uit de README.md van het spel aan. Voor Spinblades gebruik je bijvoorbeeld PowerShell.
 
 ```powershell
 New-Item -ItemType Junction -Path "Assets/+Spinblades/Scripts/+UnityScripts" -Target "C:/Floris/Unity/~UnityScripts"
