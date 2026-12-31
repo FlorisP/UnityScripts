@@ -10,7 +10,7 @@ Controleer eerst of het pad al bestaat. Behoud lokale kopieën zoals die van My 
 
 ## Mobiele speeltests
 
-[RemoteLive](.RemoteLive/README.md) deelt één Tailscale-server tussen de Unity-projecten.
+[RemoteLive](https://github.com/FlorisP/RemoteLive) deelt één Tailscale-server tussen de Unity-projecten. Kloon die repository als `C:/Floris/Unity/~RemoteLive` naast de spellen. [Download de Android-app](https://github.com/FlorisP/RemoteLive/releases/latest/download/RemoteLive.apk).
 
 ## Lokale Android-testbuilds
 

@@ -1,1 +1,0 @@
-Lees bij elke projecttaak eerst [General.md](https://github.com/FlorisP/Notes/blob/main/AI%20Instructions/General.md), [Unity.md](https://github.com/FlorisP/Notes/blob/main/AI%20Instructions/Unity.md), [Flutter.md](https://github.com/FlorisP/Notes/blob/main/AI%20Instructions/Flutter.md) op main en [README.md](README.md). Meld het als Notes niet bereikbaar is.
