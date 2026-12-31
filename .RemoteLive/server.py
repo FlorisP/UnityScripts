@@ -367,8 +367,8 @@ async def main():
         while time.monotonic() < until and not stop.exists():
             if auto and viewer:
                 last_seen = time.monotonic()
-            elif auto and game and time.monotonic() - last_seen >= 60 * 60:
-                pool.expire(ID)
+            elif auto and game:
+                pool.expire(ID, time.monotonic() - last_seen)
             await asyncio.sleep(1)
     finally:
         if task:

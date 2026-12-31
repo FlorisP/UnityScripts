@@ -5,8 +5,10 @@ import (
 	"net/http/httptest"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestRoutes(t *testing.T) {
@@ -79,5 +81,28 @@ func TestNewGame(t *testing.T) {
 	}
 	if strings.Count(body, `href="/crashpets"`) != 1 {
 		t.Fatal("duplicate card")
+	}
+}
+
+func TestSessionRecency(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "state.txt")
+	if state, stamp := sessionStatus(path); state != "offline" || stamp != 0 {
+		t.Fatal(state, stamp)
+	}
+	for _, state := range []string{"playing", "ready", "starting", "cold", "waiting", "stopping", "failed"} {
+		if err := os.WriteFile(path, []byte(state), 0600); err != nil {
+			t.Fatal(err)
+		}
+		when := time.Unix(1700000000, 0)
+		if err := os.Chtimes(path, when, when); err != nil {
+			t.Fatal(err)
+		}
+		want := int64(0)
+		if state == "playing" || state == "ready" {
+			want = when.UnixMilli()
+		}
+		if got, stamp := sessionStatus(path); got != state || stamp != want {
+			t.Fatal(got, stamp)
+		}
 	}
 }

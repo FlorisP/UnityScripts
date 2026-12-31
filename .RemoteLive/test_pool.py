@@ -5,7 +5,7 @@ import os
 import tempfile
 import unittest
 
-from pool import Pool
+from pool import Pool, MIN_AVAILABLE, available_ram
 
 
 class Sessions(unittest.TestCase):
@@ -47,15 +47,37 @@ class Sessions(unittest.TestCase):
         self.assertEqual(p.state(4),'starting')
         self.assertEqual(p.state(0),'playing')
 
+    def test_memory_pressure(self):
+        p = self.pool
+        self.assertGreater(available_ram(), 0)
+        self.assertEqual(MIN_AVAILABLE, 4 * 1024**3)
+        for i,state in enumerate(('playing','starting','ready','ready')):
+            p.change(i,state)
+        os.utime(self.games[3]/'state.txt',(1000000000,1000000000))
+        for available in (None, MIN_AVAILABLE, MIN_AVAILABLE+1):
+            self.assertIsNone(p.relieve_pressure(available))
+        self.assertEqual(p.relieve_pressure(MIN_AVAILABLE-1),3)
+        self.assertTrue((self.games[3]/'idle').exists())
+        self.assertIsNone(p.relieve_pressure(0))
+        p.change(3,'cold')
+        self.assertIsNone(p.relieve_pressure(MIN_AVAILABLE))
+        self.assertEqual(p.relieve_pressure(0),2)
+        p.change(2,'cold')
+        self.assertIsNone(p.relieve_pressure(0))
+        self.assertEqual(p.state(0),'playing')
+        self.assertEqual(p.state(1),'starting')
+
     def test_reconnect_and_timeout(self):
         p = self.pool
         self.assertTrue(p.reserve(0))
         p.change(0,'ready')
         p.change(0,'playing')
-        p.expire(0)
+        p.expire(0,86400)
         self.assertEqual(p.state(0),'playing')
         p.change(0,'ready')
-        p.expire(0)
+        p.expire(0,86399)
+        self.assertEqual(p.state(0),'ready')
+        p.expire(0,86400)
         self.assertEqual(p.state(0),'stopping')
         p.change(0,'cold')
         self.assertTrue(p.reserve(0))

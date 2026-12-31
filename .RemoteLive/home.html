@@ -148,20 +148,46 @@ p{text-align:center;font-size:13px;color:#a8afca;margin:24px 0 0}
 <script>
 const labels={cold:'Starten',starting:'Bezig met starten',ready:'Direct spelen',playing:'In gebruik',
   waiting:'Wacht op vrije plek',stopping:'Afsluiten…',failed:'Opnieuw proberen',offline:'Niet beschikbaar'}
+const grid=document.querySelector('nav')
+const cards=[...grid.querySelectorAll('a')]
+const historyKey='remotelive.recent'
+let played={}
+try{played=JSON.parse(localStorage.getItem(historyKey))||{}}catch{}
+function orderGames(states,recent){
+  let changed=false
+  const ranked=cards.map(card=>{
+    const id=card.pathname.slice(1)
+    const live=['playing','ready'].includes(states[id])
+    const stamp=recent[id]||0
+    if(live && stamp>(played[id]||0)){
+      played[id]=stamp
+      changed=true
+    }
+    return {card,live,last:played[id]||0}
+  })
+  if(changed)try{localStorage.setItem(historyKey,JSON.stringify(played))}catch{}
+  ranked.sort((a,b)=>b.live-a.live || b.last-a.last)
+  ranked.forEach(({card},index)=>{
+    if(grid.children[index]!==card)grid.insertBefore(card,grid.children[index])
+  })
+}
 let pending=false
 async function refresh(){
   if(document.hidden||pending)return
   pending=true
   let states={}
   try{
-    const response=await fetch('/status',{cache:'no-store',signal:AbortSignal.timeout(4500)})
-    if(response.ok)states=await response.json()
+    const response=await fetch('/status?recent=1',{cache:'no-store',signal:AbortSignal.timeout(4500)})
+    if(!response.ok)throw Error()
+    const result=await response.json()
+    states=result.states && typeof result.states==='object'?result.states:result
+    orderGames(states,result.recent||{})
     if(Object.keys(states||{}).some(id=>!document.querySelector('nav a[href="/'+id+'"]'))){
       location.reload()
       return
     }
   }catch{}
-  for(const card of document.querySelectorAll('nav a')){
+  for(const card of cards){
     const state=states[card.pathname.slice(1)]||'offline'
     const badge=card.querySelector('.state')
     if(badge.dataset.state!==state){

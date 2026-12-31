@@ -1,6 +1,7 @@
 """Run a private gateway and one independent loopback stream per installed game."""
 import json
 from catalog import discover
+from pool import Pool, available_ram
 import os
 from pathlib import Path
 import subprocess as sp
@@ -31,6 +32,7 @@ def ensure(name, cache, command):
 if __name__ == '__main__':
     stop.unlink(missing_ok=True)
     try:
+        pool = Pool(runtime, {})
         published = -1
         while not stop.exists():
             discover(games)
@@ -46,8 +48,16 @@ if __name__ == '__main__':
             for name,game in games.items():
                 root = base.parents[1]/game['project']
                 if (root/'ProjectSettings/ProjectVersion.txt').is_file():
-                    ensure(name,root/'Library/BobLive',[sys.executable,'-u','server.py','--auto','--private'])
+                    pool.caches[name] = root/'Library/BobLive'
+                    ensure(name,pool.caches[name],[sys.executable,'-u','server.py','--auto','--private'])
             ensure('gateway',runtime,[runtime/'RemoteLive.exe'])
+            try:
+                available = available_ram()
+                stopped = pool.relieve_pressure(available)
+                if stopped is not None:
+                    print(f'Low memory ({available // 1024**2} MiB available), closing {stopped}', flush=True)
+            except OSError as exc:
+                print('Memory check skipped:', exc, flush=True)
             time.sleep(3)
     finally:
         for name,proc in children.items():

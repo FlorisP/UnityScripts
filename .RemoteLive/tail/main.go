@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"html"
+	"io"
 	"log"
 	"maps"
 	"net/http"
@@ -179,20 +180,17 @@ func serveGame(w http.ResponseWriter, r *http.Request, public string, games map[
 	}
 	if path == "/status" {
 		states := make(map[string]string)
+		recent := make(map[string]int64)
 		for id, g := range games {
-			data, err := os.ReadFile(filepath.Join("..", "..", g.Project, "Library", "BobLive", "state.txt"))
-			switch state := string(data); state {
-			case "cold", "starting", "playing", "ready", "waiting", "stopping", "failed":
-				states[id] = state
-			default:
-				states[id] = "offline"
-			}
-			if err != nil {
-				states[id] = "offline"
-			}
+			path := filepath.Join("..", "..", g.Project, "Library", "BobLive", "state.txt")
+			states[id], recent[id] = sessionStatus(path)
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(states)
+		if r.URL.Query().Get("recent") == "1" {
+			json.NewEncoder(w).Encode(map[string]any{"states": states, "recent": recent})
+		} else {
+			json.NewEncoder(w).Encode(states)
+		}
 		return
 	}
 	if path == "/live" {
@@ -227,4 +225,28 @@ func serveGame(w http.ResponseWriter, r *http.Request, public string, games map[
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	fmt.Fprint(w, strings.NewReplacer("location.hash.slice(1)", fmt.Sprintf("%q", key), "location.search.includes('auto')", "true", "'/live'", "'/"+id+"/live'", "Party Bobs", html.EscapeString(g.Project)).Replace(string(page)))
+}
+
+// Read the state and timestamp from the same file, even during an atomic state change.
+func sessionStatus(path string) (string, int64) {
+	f, err := os.Open(path)
+	if err != nil {
+		return "offline", 0
+	}
+	defer f.Close()
+	data, err := io.ReadAll(f)
+	if err != nil {
+		return "offline", 0
+	}
+	state := string(data)
+	switch state {
+	case "playing", "ready":
+		if info, err := f.Stat(); err == nil {
+			return state, info.ModTime().UnixMilli()
+		}
+	case "cold", "starting", "waiting", "stopping", "failed":
+	default:
+		return "offline", 0
+	}
+	return state, 0
 }

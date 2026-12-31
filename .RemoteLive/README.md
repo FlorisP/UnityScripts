@@ -1,6 +1,6 @@
 # RemoteLive
 
-Open op je telefoon met Tailscale het adres uit `%LOCALAPPDATA%\PartyBobs\BobLive\address.txt`. Kies op **/** een game. **‹ Games** brengt je terug. **⛶** opent volledig scherm. De pc moet ingeschakeld zijn en de gebruiker aangemeld. Elke game heeft één speler tegelijk en stopt na een uur zonder speler. De stream geeft beeld, aanrakingen en het bestaande spelgeluid door. Tik in het spel of op de luidspreker om geluid te activeren. De luidspreker rechtsboven dempt alleen deze browser. De browser onthoudt de keuze voor alle spellen op dit adres.
+Open op je telefoon met Tailscale het adres uit `%LOCALAPPDATA%\PartyBobs\BobLive\address.txt`. Kies op **/** een game. **‹ Games** brengt je terug. **⛶** opent volledig scherm. De pc moet ingeschakeld zijn en de gebruiker aangemeld. Elke game heeft één speler tegelijk en stopt uiterlijk na 24 uur zonder speler. De stream geeft beeld, aanrakingen en het bestaande spelgeluid door. Tik in het spel of op de luidspreker om geluid te activeren. De luidspreker rechtsboven dempt alleen deze browser. De browser onthoudt de keuze voor alle spellen op dit adres.
 
 ## Geluid
 
@@ -32,7 +32,7 @@ De startpagina ververst de status elke twee seconden. **Starten** opent een nieu
 
 Maximaal vier RemoteLive-editors tellen mee, inclusief opstarten en afsluiten. De gewone editor valt erbuiten. Bij een vijfde spel stopt de langst inactieve sessie via haar eigen idle-signaal. De plek komt pas vrij na het afsluiten van het proces. Als alle vier bezet zijn, wacht het nieuwe spel zonder een speler te onderbreken. Een afgesloten sessie begint de volgende keer opnieuw.
 
-De actieve sessie streeft naar 60 FPS. Zonder speler gaat Unity naar 2 FPS en stopt de stream. Na 60 minuten zonder speler sluit de kopie. Controleer de meting in het projectlog via `RemoteLive target`. De server beheert `Library/BobLive/state.txt` zelf.
+De actieve sessie streeft naar 60 FPS. Zonder speler gaat Unity naar 1 FPS en stopt de stream. Na 24 uur zonder speler sluit de kopie. Elke drie seconden controleert de server het beschikbare fysieke geheugen van Windows. Onder 4 GB (4.096 MiB) sluit eerst de langst inactieve testkopie. De server wacht tot die is afgesloten en meet opnieuw voordat hij eventueel een volgende sluit. Actieve spelers, opstartende kopieën en de gewone editor blijven ongemoeid. Controleer de meting in het projectlog via `RemoteLive target`. De server beheert `Library/BobLive/state.txt` zelf.
 
 ## Installatie op Windows
 
@@ -45,7 +45,7 @@ De actieve sessie streeft naar 60 FPS. Zonder speler gaat Unity naar 2 FPS en st
 
 Voor een nieuwe speeltest maak je vanuit de betreffende projectroot met PowerShell `New-Item -ItemType File -Force Library/BobLive/idle` aan. Wacht tot de bijbehorende batchinstantie is afgesloten en open de spelroute opnieuw. Controleer `Library/BobLive/private.log` en `play.log` in het project. Gebruik de gewone Unity Editor hier niet voor.
 
-Voer `python -m unittest -v test_pool` uit op Windows voor gelijktijdige startverzoeken, de limiet van vier, hervatten en het vrijgeven van een plek. Deze tests gebruiken tijdelijke mappen.
+Voer `python -m unittest -v test_pool` uit op Windows voor gelijktijdige startverzoeken, de limiet van vier, de RAM-drempel, de 24-uursgrens, hervatten en het vrijgeven van een plek. Deze tests gebruiken tijdelijke mappen.
 
 Voer hier `go test -C tail ./...` uit voor routecontroles. Voor de mobiele browsertest moeten de gekozen games vrij zijn. Stel `REMOTELIVE_SMOKE=1` en `REMOTELIVE_TEST_PYTHON` in op het pad van Python met Playwright en lokaal geïnstalleerde Chrome. Voer `go test -C tail -count=1 -timeout 10m -v` uit. Deze test gebruikt een tijdelijke loopbackserver en bedient de geïsoleerde games. Met `REMOTELIVE_TEST_GAMES=wordfitt` test je alleen Wordfitt. Controleer Tailscale apart vanaf een telefoon.
 
@@ -62,3 +62,7 @@ De standaardroute bestaat uit kleine letters en cijfers uit de mapnaam. Voor een
 Alle velden zijn optioneel. Gebruik `project` als adapter voor een eigen invoerstream. De standaard is `touch`. De kopienaam eindigt op `LivePlayer` en is standaard de route gevolgd door `LivePlayer`. Vaste poorten (18769–19999) krijgen bij het starten voorrang. Laat standaardwaarden weg. Zonder `port` kiest RemoteLive de eerste vrije poort in de lijst. De toewijzing kan bij een volgende taakstart veranderen als er projecten bijkomen of verdwijnen. Een nieuw spel wordt automatisch opgepikt. Wijzigingen en verwijderingen gelden bij de volgende taakstart.
 
 Voor alle spellen leest RemoteLive bij iedere nieuwe Unity-start de eerste ingeschakelde scène uit `ProjectSettings/EditorBuildSettings.asset`. Gebruik bij een gewijzigde startscène het idle-signaal van de vrije testkopie zoals hierboven. Een actief spel blijft doorlopen. De actuele lijst staat buiten Git in `%LOCALAPPDATA%\RemoteLive\catalog.json`. De taak genereert dit bestand zelf. Bewerk alleen de projectbestanden.
+
+## Controle na wijzigingen
+
+Controleer het menu, de spelstatus, terugnavigatie, alle geregistreerde spelroutes en de scheiding van de Unity-kopieën. Test bij hervatten de invoer en het doel van 60 FPS. Behoud de Tailscale-eigenaarscontrole. Houd lokale poorten en privésleutels buiten Git. Bedien de gewone editor niet. Commit of push alleen op verzoek.
