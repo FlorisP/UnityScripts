@@ -1,11 +1,11 @@
 # RemoteLive voor Android
 
-[Download RemoteLive.apk](https://github.com/FlorisP/UnityScripts/releases/latest/download/RemoteLive.apk) · beschikbaar vanaf de eerste geslaagde release.
+[Download RemoteLive.apk](https://github.com/FlorisP/UnityScripts/releases/latest/download/RemoteLive.apk)
 
 De Flutter-app opent het menu en de speler van je eigen [RemoteLive-server](../README.md) in Android WebView. Het spel draait op de pc. De app bevat geen spellen, pc-adres of toegangssleutel.
 
 1. Zet Tailscale aan op de telefoon met hetzelfde persoonlijke account als de RemoteLive-server. Laat de pc aan en de Windows-taak RemoteLive draaien.
-2. Open RemoteLive en vul eenmalig het menuadres uit `%LOCALAPPDATA%\PartyBobs\BobLive\address.txt` op de pc in. Gebruik alleen je eigen server. De app accepteert het HTTP-adres binnen het Tailscale-bereik 100.64.0.0/10 of de HTTPS-naam onder ts.net. HTTP vertrouwt op de versleutelde Tailscale-verbinding. De server controleert de eigenaar.
+2. Open RemoteLive. De app zoekt via MagicDNS naar `remote-live` en controleert het antwoord van `/route`. Daarvoor moet Android een VPN met Tailscale-adres melden. De app slaat het eigen telefoonadres over. Als de naam niet werkt probeert hij het opgeslagen adres. Vul zo nodig het menuadres uit `%LOCALAPPDATA%\PartyBobs\BobLive\address.txt` op de pc in. De naam en het antwoord zijn geen cryptografisch identiteitsbewijs. Gebruik alleen je eigen server. De app accepteert het HTTP-adres binnen het Tailscale-bereik 100.64.0.0/10 of de HTTPS-naam onder ts.net. HTTP vertrouwt op de versleutelde Tailscale-verbinding. De server controleert de eigenaar.
 3. Kies een spel. De app volgt de afmetingen van de stream, houdt het scherm aan en verbergt de systeembalken tijdens het spelen. Met Android Terug of Games keer je terug. Onder het menu kun je de verbinding wijzigen. Bij een onderbroken stream probeert de speler opnieuw te verbinden.
 
 ## Ontwikkeling

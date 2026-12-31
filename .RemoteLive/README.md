@@ -24,7 +24,7 @@ Een scène zonder actieve audiobronnen blijft stil. Controleer bij problemen het
 | Punchball | /punchball | Library/punchballLivePlayer |
 | Spinblades | /spinblades | Library/spinbladesLivePlayer |
 
-De Windows-taak `RemoteLive` start bij aanmelding. De Python-supervisor start de Tailscale-gateway en één lokale server per aanwezig project. De gateway accepteert alleen persoonlijke, ongetagde apparaten van dezelfde gebruiker. De bestaande apparaatnaam `bob-live` en profielmap blijven behouden voor bestaande bladwijzers. De oude hoofdlink opent nu het keuzescherm. De oude WebSocket-route `/live` blijft werken voor Party Bobs.
+De Windows-taak `RemoteLive` start bij aanmelding. De Python-supervisor start de Tailscale-gateway en één lokale server per aanwezig project. De gateway accepteert alleen persoonlijke, ongetagde apparaten van dezelfde gebruiker. De apparaatnaam is `remote-live`. Hergebruik de bestaande profielmap voor dezelfde Tailscale-identiteit en hetzelfde IP-adres. De oude hoofdlink opent nu het keuzescherm. De oude WebSocket-route `/live` blijft werken voor Party Bobs.
 
 ## Spelstatus en capaciteit
 

@@ -31,7 +31,7 @@ func main() {
 	os.Remove(address)
 	os.Remove(login)
 	auth := regexp.MustCompile("https://login[.]tailscale[.]com/a/[a-zA-Z0-9_-]+")
-	srv := &tsnet.Server{Dir: dir, Hostname: "bob-live", UserLogf: func(format string, args ...any) {
+	srv := &tsnet.Server{Dir: dir, Hostname: "remote-live", UserLogf: func(format string, args ...any) {
 		if u := auth.FindString(fmt.Sprintf(format, args...)); u != "" {
 			os.WriteFile(login, []byte(u), 0600)
 		}
@@ -45,6 +45,7 @@ func main() {
 	if state.Self == nil || state.Self.UserID == 0 || state.Self.IsTagged() {
 		log.Fatal("A personal device identity is required")
 	}
+	log.Printf("RemoteLive MagicDNS name: %s", strings.SplitN(state.Self.DNSName, ".", 2)[0])
 	owner := state.Self.UserID
 	client, err := srv.LocalClient()
 	if err != nil {

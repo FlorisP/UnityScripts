@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'endpoint.dart';
+import 'discovery.dart';
 import 'remote.dart';
 
 const mint = Color(0xff70f6cc);
@@ -26,7 +27,8 @@ Future<void> main() async {
 }
 
 class Home extends StatefulWidget {
-  const Home(this.saved, this.save, {super.key});
+  const Home(this.saved, this.save, {super.key, this.find = discover});
+  final Finder find;
   final Uri? saved;
   final Future<void> Function(String, String) save;
   @override
@@ -34,8 +36,14 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  late Uri? server = widget.saved;
-  late final address = TextEditingController(text: server?.origin);
+  Uri? server;
+  @override
+  void initState() {
+    super.initState();
+    submit(automatic: true);
+  }
+
+  late final address = TextEditingController(text: widget.saved?.origin);
   String? error;
   bool busy = false;
   @override
@@ -44,26 +52,54 @@ class _HomeState extends State<Home> {
     super.dispose();
   }
 
-  Future<void> submit() async {
+  Future<void> submit({bool automatic = false}) async {
     if (busy) return;
     final uri = endpoint(address.text);
-    if (uri == null) {
+    if (!automatic && uri == null) {
       setState(
-        () => error = 'Gebruik het Tailscale-IP of een https://…ts.net-adres.',
+        () =>
+            error = 'Gebruik het Tailscale-IP of een https://...ts.net-adres.',
       );
       return;
     }
-    setState(() => busy = true);
+    setState(() {
+      busy = true;
+      error = null;
+    });
     try {
-      await widget.save('server', uri.origin);
+      final found = await widget.find(uri, automatic);
+      if (!mounted) return;
+      if (found == null) {
+        setState(
+          () => error =
+              'RemoteLive niet gevonden. Controleer Tailscale en je pc.',
+        );
+        return;
+      }
+      try {
+        await widget.save('server', found.origin);
+      } catch (_) {
+        if (mounted) {
+          setState(() => error = 'Opslaan mislukt. Probeer opnieuw.');
+        }
+        return;
+      }
       if (mounted) {
         setState(() {
-          server = uri;
-          error = null;
+          address.text = found.origin;
+          server = found;
         });
       }
+    } on NoVpn {
+      if (mounted) {
+        setState(() => error = 'Zet Tailscale aan en tik op Opnieuw zoeken.');
+      }
     } catch (_) {
-      if (mounted) setState(() => error = 'Opslaan mislukt. Probeer opnieuw.');
+      if (mounted) {
+        setState(
+          () => error = 'Verbinding mislukt. Controleer Tailscale en je pc.',
+        );
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -117,7 +153,7 @@ class _HomeState extends State<Home> {
                   ),
                   const SizedBox(height: 10),
                   const Text(
-                    'Zet Tailscale aan op je telefoon en vul het adres van je RemoteLive-menu in. De app onthoudt het op dit toestel.',
+                    'RemoteLive zoekt je pc via Tailscale. Je kunt ook zelf het adres van de server invullen.',
                     style: TextStyle(
                       color: Color(0xffbcc5df),
                       height: 1.55,
@@ -125,7 +161,17 @@ class _HomeState extends State<Home> {
                     ),
                   ),
                   const SizedBox(height: 28),
+                  if (busy)
+                    const LinearProgressIndicator()
+                  else
+                    OutlinedButton.icon(
+                      onPressed: () => submit(automatic: true),
+                      icon: const Icon(Icons.search),
+                      label: const Text('Opnieuw zoeken'),
+                    ),
+                  const SizedBox(height: 18),
                   TextField(
+                    enabled: !busy,
                     controller: address,
                     autocorrect: false,
                     enableSuggestions: false,

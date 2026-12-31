@@ -42,9 +42,10 @@ void main() {
         home: Home(null, (k, v) async {
           saved.add(v);
           throw Exception();
-        }),
+        }, find: (uri, automatic) async => uri),
       ),
     );
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'example.com');
     await tester.tap(find.text('Open mijn games'));
     await tester.pump();
