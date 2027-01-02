@@ -6,6 +6,7 @@ from pathlib import Path
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--dry-run', action='store_true')
+    parser.add_argument('--expect', help='Alleen deze vooraf gecontroleerde commit bouwen')
     target = parser.add_mutually_exclusive_group()
     target.add_argument('--local', action='store_true', help='Alleen lokaal bouwen voor RemoteLive')
     target.add_argument('--release', action='store_true', help='Privé op GitHub publiceren (standaard)')
@@ -14,6 +15,8 @@ def main():
     home = Path(os.environ['LOCALAPPDATA'])/'UnityAutoAndroid'
     sha = sp.check_output(['git', 'rev-parse', '--verify', 'HEAD^{commit}'], text=True).strip()
     mode = 'local' if args.local else 'release'
+    if args.expect and sha != args.expect:
+        parser.error('De gekozen commit is gewijzigd.')
     if not args.local and sha != sp.check_output(['git','rev-parse','origin/main'], text=True).strip():
         parser.error('Controleer eerst of HEAD op origin/main staat.')
     if root == Path(__file__).resolve().parents[2]/'Party Bobs':
