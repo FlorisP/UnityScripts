@@ -61,7 +61,7 @@ def build(root, config, sha):
     if 'Signer #1 certificate SHA-256 digest: ' + config['cert'] not in cert.splitlines():
         raise ValueError('Onverwacht certificaat')
     info = sp.check_output([tools/'aapt.exe', 'dump', 'badging', apk])
-    if not info.startswith(f"package: name='{config['id']}.dev' versionCode='{code}'".encode()):
+    if not info.startswith(f"package: name='{config['id'].lower()}.dev' versionCode='{code}'".encode()):
         raise ValueError('Onverwachte package of versie')
     if f"application-label:'{root.name}'".encode() not in info.splitlines():
         raise ValueError('Afwijkende appnaam')

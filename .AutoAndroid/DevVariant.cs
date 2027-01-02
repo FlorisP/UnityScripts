@@ -13,7 +13,7 @@ public sealed class DevVariant : IPostGenerateGradleAndroidProject
         var target = NamedBuildTarget.Android;
         if (PlayerSettings.GetApplicationIdentifier(target) != liveId || liveId.EndsWith(".dev"))
             throw new BuildFailedException("Onverwachte Live-ID");
-        PlayerSettings.SetApplicationIdentifier(target, liveId + ".dev");
+        PlayerSettings.SetApplicationIdentifier(target, liveId.ToLowerInvariant() + ".dev");
         PlayerSettings.Android.useCustomKeystore = false;
     }
 
