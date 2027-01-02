@@ -1,4 +1,4 @@
-import json, logging, os, re, shutil, subprocess as sp, tarfile, tempfile, time
+import hashlib, json, logging, os, re, shutil, subprocess as sp, tarfile, tempfile, time
 from pathlib import Path
 
 home = Path(__file__).resolve().parent
@@ -62,7 +62,71 @@ def build(root, config, sha):
     info = sp.check_output([tools/'aapt.exe', 'dump', 'badging', apk])
     if not info.startswith(f"package: name='{config['id']}' versionCode='{code}'".encode()):
         raise ValueError('Onverwachte package of versie')
-    apk.replace(output/(config['repo'] + '.apk'))
+    return apk.replace(output/(config['repo'] + '.apk')), code
+
+
+def github(root, repo):
+    """Keep credentials off the command line and use Windows certificate validation."""
+    name = 'FlorisP/' + repo
+    cred = sp.check_output([git, 'credential', 'fill'], cwd=root,
+        input=f'protocol=https\nhost=github.com\npath={name}.git\n\n'.encode())
+    token = next(line[9:] for line in cred.decode().splitlines() if line.startswith('password='))
+
+    def api(path, method='GET', data=None, download=False):
+        upload = isinstance(data, Path)
+        host = 'uploads' if upload else 'api'
+        url = f'https://{host}.github.com/repos/{name}{path}'
+        args = [r'C:\Windows\System32\curl.exe', '-q', '--fail', '--silent', '--show-error',
+                '--max-time', '300', '--header', '@-', '--request', method, url]
+        accept = 'application/octet-stream' if download else 'application/vnd.github+json'
+        headers = f'Authorization: Bearer {token}\nAccept: {accept}\n'
+        if upload:
+            args.extend(['--upload-file', str(data)])
+            headers += 'Content-Type: application/vnd.android.package-archive\n'
+        elif data is not None:
+            args.extend(['--data-raw', json.dumps(data)])
+            headers += 'Content-Type: application/json\n'
+        if download:
+            args.extend(['--location', '--proto-redir', '=https'])
+        result = sp.run(args, input=headers.encode(), capture_output=True, creationflags=sp.CREATE_NO_WINDOW)
+        if result.returncode:
+            raise RuntimeError(f'GitHub {method} {path}: curl {result.returncode}')
+        return result.stdout if download else json.loads(result.stdout)
+    return api
+
+
+def check_target(api, repo, sha):
+    info = api('')
+    if info['full_name'] != 'FlorisP/' + repo or not info['private']:
+        raise ValueError('Alleen de eigen private spelrepository is toegestaan')
+    if api('/commits/main')['sha'] != sha:
+        raise ValueError('De bouwcommit staat niet meer bovenaan main')
+
+
+def publish(api, repo, sha, apk, code):
+    check_target(api, repo, sha)
+    tag = 'android-' + code
+    digest = 'sha256:' + hashlib.sha256(apk.read_bytes()).hexdigest()
+    release = api('/releases', 'POST', dict(tag_name=tag, target_commitish=sha, draft=True,
+        name=f'{repo} Android {code}', body=f'Android ARM64 · {sha}\n\n{digest}'))
+    path = '/releases/' + str(release['id'])
+    asset = api(path + '/assets?name=' + apk.name, 'POST', apk)
+    if asset['state'] != 'uploaded' or asset['digest'] != digest or asset['size'] != apk.stat().st_size:
+        raise ValueError('Upload wijkt af van de gecontroleerde APK')
+    check_target(api, repo, sha)
+    api(path, 'PATCH', dict(draft=False, make_latest='true'))
+    if api('/git/ref/tags/' + tag)['object']['sha'] != sha:
+        raise ValueError('Onjuiste releasecommit')
+    published = api('/releases/tags/' + tag)
+    item, = [a for a in published['assets'] if a['id'] == asset['id']]
+    url = f'https://github.com/FlorisP/{repo}/releases/download/{tag}/{apk.name}'
+    if published['draft'] or item['browser_download_url'] != url:
+        raise ValueError('Controleer de downloadlink')
+    data = api('/releases/assets/' + str(asset['id']), download=True)
+    if 'sha256:' + hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError('Download wijkt af van de gecontroleerde APK')
+    logging.info('Ready %s %s', url, digest)
+    return url
 
 
 def run():
@@ -70,12 +134,23 @@ def run():
     projects = json.loads((home/'projects.json').read_text())
     for job in sorted((home/'queue').glob('*.job')):
         try:
-            repo, sha = job.read_text().split()
+            mode, repo, sha = job.read_text().split()
+            if mode not in ('local', 'release') or not re.fullmatch(r'[\w-]+', repo):
+                raise ValueError('Ongeldige bouwopdracht')
             config = projects[repo]
             if not re.fullmatch('[a-f0-9]{40}', sha):
                 raise ValueError(sha)
             logging.info('Start %s %s', repo, sha)
-            build(Path(config['root']), config, sha)
+            root = Path(config['root'])
+            if config['repo'] != repo:
+                raise ValueError('Onjuiste registratie')
+            if mode == 'release':
+                api = github(root, repo)
+                check_target(api, repo, sha)
+            apk, code = build(root, config, sha)
+            if mode == 'release':
+                url = publish(api, repo, sha, apk, code)
+                job.with_suffix('.url.txt').write_text(url)
             logging.info('OK %s %s', repo, sha)
             job.unlink()
         except Exception:

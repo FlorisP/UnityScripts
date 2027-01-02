@@ -14,4 +14,4 @@ Controleer eerst of het pad al bestaat. Behoud lokale kopieën zoals die van My 
 
 ## Lokale Android-testbuilds
 
-[AutoAndroid](.AutoAndroid/README.md) bouwt alleen op verzoek een APK voor de aangesloten games.
+[AutoAndroid](.AutoAndroid/README.md) bouwt op aanvraag een APK, publiceert die in de private GitHub Releases van het spel en geeft de downloadlink. Kies `--local` voor alleen een lokale test.

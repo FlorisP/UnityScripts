@@ -7,7 +7,9 @@ Voer vanuit de game eerst de controle uit. Laat alleen op verzoek `--dry-run` we
 python -I ../~UnityScripts/.AutoAndroid/build.py --dry-run
 ~~~
 
-De bouwtaak gebruikt HEAD. Commit wijzigingen alleen met toestemming. Een lokale test publiceert niets op GitHub. De privé-updater kan de geverifieerde APK aanbieden aan de telefoon. Party Bobs gebruikt hetzelfde commando met een eigen taak en installatie. Zie Assets/+PartyBobs/.android/README.md in dat project.
+Een APK-aanvraag bouwt de gepushte HEAD van main en publiceert de geverifieerde APK in de private GitHub Releases van het spel. De opdracht wacht en toont de directe downloadlink voor die versie. Log op je telefoon in op GitHub, download het bestand en stuur de APK in WhatsApp als document. De ontvanger heeft geen toegang tot de repository nodig. Dezelfde lokale APK blijft beschikbaar voor RemoteLive.
+
+Gebruik voor een uitdrukkelijk lokale test `--local` bij de controle en de bouw. Dit zet alleen de lokale taak in de wachtrij. `--release` blijft werken als expliciete keuze voor de standaard. Party Bobs gebruikt dezelfde opdracht met een eigen taak en installatie. Zie Assets/+PartyBobs/.android/README.md in dat project.
 
 ## Installatie
 
@@ -23,6 +25,8 @@ Controleer bij een oude installatie eerst .git/hooks/reference-transaction. Hern
 
 De Windows-taak Unity-AutoAndroid draait op aanvraag terwijl de gebruiker is aangemeld en verwerkt de wachtrij op volgorde. projects.json bevat de paden, package-ID’s en verwachte certificaatvingerafdrukken. De worker pakt Assets, Packages en ProjectSettings van de gekozen commit uit in Library/AutoAndroid. Hij gebruikt de lokale gedeelde scripts en waar nodig lokale plugins. My Little Roomies 2 heeft eigen scripts in Git. Wordfitt heeft geen koppeling.
 
-Alle ingeschakelde scènes gaan mee. De bouwkopie gebruikt ARM64, IL2CPP Release, een oplopende versiecode en de lokale debugsleutel. De worker controleert certificaat, package-ID en versiecode vóór vervanging van Build/Android/<repo>.apk. Hij installeert en publiceert niets. Een eerdere APK blijft staan als de build mislukt.
+Alle ingeschakelde scènes gaan mee. De bouwkopie gebruikt ARM64, IL2CPP Release, een oplopende versiecode en de lokale debugsleutel. De worker controleert certificaat, package-ID en versiecode vóór vervanging van Build/Android/<repo>.apk. Een eerdere APK blijft staan als de bouw mislukt.
+
+Voor publicatie zijn Windows curl, Git Credential Manager en schrijfrechten voor Releases nodig. De worker controleert de private repository en main. Hij uploadt de APK naar een concept, vergelijkt de SHA-256 en publiceert de release. Daarna controleert hij de tag, de URL en de SHA-256 van de download. De directe link staat ook in het log en naast de opdracht als `.url.txt`. Bij een publicatiefout blijft de geverifieerde lokale APK beschikbaar. Controleer het log en eventuele concepten voordat je opnieuw bouwt.
 
 Bekijk build.log in de installatiemap voor de commit en de uitkomst en Build/Android/Unity.log in de game voor Unity-fouten. Na een fout staat de opdracht als .failed in queue.
