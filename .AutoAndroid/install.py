@@ -32,12 +32,16 @@ for arg in sys.argv[1:]:
         raise ValueError('Ontbrekende koppeling ' + str(scripts))
     if repo == 'Sandbox':
         local.extend(['Assets/Plugins/Sirenix', 'Assets/Plugins/Easy Save 3'])
-    prefix = 'com.floris.test.' if repo in ('MyLittleRoomies','MyLittleRoomies2','Wordfitt','Spinblades') else 'com.floris.'
-    package = prefix + repo.lower().replace('-', '')
+    settings = (root/'ProjectSettings/ProjectSettings.asset').read_text(encoding='utf-8-sig')
+    package, = re.findall(r'^    Android: (com\.[\w.]+)$', settings, re.M)
+    if not re.fullmatch(r'com\.tanoshimobile\.[a-z][a-z0-9]*|com\.TanoshiMobile\.Wordfitt', package):
+        raise ValueError(f'Controleer de Android-ID van {repo}: {package}')
     projects[repo] = dict(repo=repo, root=str(root), id=package, cert=cert, local=local)
     print(repo, package)
-if len(sys.argv) < 2 or len({c['id'] for c in projects.values()}) != len(projects):
+if len(sys.argv) < 2 or len({c['id'].lower() for c in projects.values()}) != len(projects):
     raise ValueError('Controleer projecten en package-ID’s')
 for name in ['worker.py','AutoAndroid.cs']:
     shutil.copyfile(src/name, home/name)
-registry.write_text(json.dumps(projects, indent=2))
+tmp = registry.with_suffix('.tmp')
+tmp.write_text(json.dumps(projects, indent=2))
+tmp.replace(registry)

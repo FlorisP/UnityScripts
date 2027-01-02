@@ -30,6 +30,12 @@ def main():
         task = 'Unity-AutoAndroid'
         source = Path(__file__).with_name('worker.py')
         payload = f'{mode} {repo} {sha}'
+        settings = sp.check_output(['git', 'show', sha+':ProjectSettings/ProjectSettings.asset'], text=True)
+        if '    Android: '+projects[repo]['id'] not in settings.splitlines():
+            parser.error('De Android-ID in de commit wijkt af van de registratie. Controleer Install.ps1.')
+        script = Path(__file__).with_name('AutoAndroid.cs')
+        if not (home/script.name).is_file() or script.read_bytes() != (home/script.name).read_bytes():
+            parser.error('Installeer eerst de actuele AutoAndroid.cs.')
     queue = home/'queue'
     if not queue.is_dir() or source.read_text() != (home/'worker.py').read_text():
         parser.error('Installeer eerst de actuele bouwtaak.')
