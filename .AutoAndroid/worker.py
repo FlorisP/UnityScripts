@@ -33,7 +33,8 @@ def prepare(root, config, sha):
         shutil.copytree(root/local, cache/local, ignore=ignore)
     editor = cache/'Assets/Editor'
     editor.mkdir(exist_ok=True)
-    shutil.copyfile(home/'AutoAndroid.cs', editor/'AutoAndroid.cs')
+    for name in ('AutoAndroid.cs', 'DevVariant.cs'):
+        shutil.copyfile(home/name, editor/name)
     return cache
 
 
@@ -60,8 +61,10 @@ def build(root, config, sha):
     if 'Signer #1 certificate SHA-256 digest: ' + config['cert'] not in cert.splitlines():
         raise ValueError('Onverwacht certificaat')
     info = sp.check_output([tools/'aapt.exe', 'dump', 'badging', apk])
-    if not info.startswith(f"package: name='{config['id']}' versionCode='{code}'".encode()):
+    if not info.startswith(f"package: name='{config['id']}.dev' versionCode='{code}'".encode()):
         raise ValueError('Onverwachte package of versie')
+    if f"application-label:'{root.name}'".encode() not in info.splitlines():
+        raise ValueError('Afwijkende appnaam')
     return apk.replace(output/(config['repo'] + '.apk')), code
 
 
@@ -108,7 +111,7 @@ def publish(api, repo, sha, apk, code):
     tag = 'android-' + code
     digest = 'sha256:' + hashlib.sha256(apk.read_bytes()).hexdigest()
     release = api('/releases', 'POST', dict(tag_name=tag, target_commitish=sha, draft=True,
-        name=f'{repo} Android {code}', body=f'Android ARM64 · {sha}\n\n{digest}'))
+        name=f'{repo} DEV Android {code}', body=f'Android ARM64 · {sha}\n\n{digest}'))
     path = '/releases/' + str(release['id'])
     asset = api(path + '/assets?name=' + apk.name, 'POST', apk)
     if asset['state'] != 'uploaded' or asset['digest'] != digest or asset['size'] != apk.stat().st_size:

@@ -39,6 +39,9 @@ def main():
         script = Path(__file__).with_name('AutoAndroid.cs')
         if not (home/script.name).is_file() or script.read_bytes() != (home/script.name).read_bytes():
             parser.error('Installeer eerst de actuele AutoAndroid.cs.')
+    dev = Path(__file__).with_name('DevVariant.cs')
+    if not (home/dev.name).is_file() or dev.read_bytes() != (home/dev.name).read_bytes():
+        parser.error('Installeer eerst de actuele DevVariant.cs.')
     queue = home/'queue'
     if not queue.is_dir() or source.read_text() != (home/'worker.py').read_text():
         parser.error('Installeer eerst de actuele bouwtaak.')

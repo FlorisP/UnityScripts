@@ -38,7 +38,7 @@ for arg in sys.argv[1:]:
     print(repo, package)
 if len(sys.argv) < 2 or len({c['id'].lower() for c in projects.values()}) != len(projects):
     raise ValueError('Controleer projecten en package-ID’s')
-for name in ['worker.py','AutoAndroid.cs']:
+for name in ['worker.py','AutoAndroid.cs','DevVariant.cs']:
     shutil.copyfile(src/name, home/name)
 tmp = registry.with_suffix('.tmp')
 tmp.write_text(json.dumps(projects, indent=2))

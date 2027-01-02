@@ -11,9 +11,7 @@ public static class AutoAndroid
         var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
         if (scenes.Length == 0) throw new Exception("Geen buildscènes");
         var target = NamedBuildTarget.Android;
-        if (PlayerSettings.GetApplicationIdentifier(target) != Environment.GetEnvironmentVariable("AUTO_ID"))
-            throw new Exception("Android-ID wijkt af van de registratie. Controleer ProjectSettings en Install.ps1.");
-        PlayerSettings.Android.useCustomKeystore = false;
+        DevVariant.Configure(Environment.GetEnvironmentVariable("AUTO_ID"));
         PlayerSettings.Android.bundleVersionCode = int.Parse(Environment.GetEnvironmentVariable("AUTO_VERSION"));
         PlayerSettings.SetScriptingBackend(target, ScriptingImplementation.IL2CPP);
         PlayerSettings.SetIl2CppCompilerConfiguration(target, Il2CppCompilerConfiguration.Release);
