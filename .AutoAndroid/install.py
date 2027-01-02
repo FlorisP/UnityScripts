@@ -30,8 +30,6 @@ for arg in sys.argv[1:]:
         local.append(scripts.relative_to(root).as_posix())
     elif repo not in ('MyLittleRoomies2','Wordfitt'):
         raise ValueError('Ontbrekende koppeling ' + str(scripts))
-    if repo == 'Sandbox':
-        local.extend(['Assets/Plugins/Sirenix', 'Assets/Plugins/Easy Save 3'])
     settings = (root/'ProjectSettings/ProjectSettings.asset').read_text(encoding='utf-8-sig')
     package, = re.findall(r'^    Android: (com\.[\w.]+)$', settings, re.M)
     if not re.fullmatch(r'com\.tanoshimobile\.[a-z][a-z0-9]*|com\.TanoshiMobile\.Wordfitt', package):
